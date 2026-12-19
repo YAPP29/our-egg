@@ -9,6 +9,7 @@ import { supabase } from "@/lib/supabase";
 import { useGroup, useUser } from "@/lib/hooks";
 import type { FriendRow } from "@/lib/types";
 import { STEP_LABELS, TOPICS } from "@/data/questions";
+import { LoadStatus } from "@/components/status";
 import { PrimaryButton, Screen } from "@/components/ui";
 
 const stripes = "bg-[repeating-linear-gradient(135deg,#e5e5e5_0_8px,#f5f5f5_8px_16px)]";
@@ -18,12 +19,14 @@ export default function AnswersPage() {
   const code = params.code;
   const day = Number(params.day);
   const user = useUser();
-  const { group } = useGroup(code, user);
+  const { group, missing, failed, reload } = useGroup(code, user);
   const [rows, setRows] = useState<FriendRow[] | null>(null);
+  const [rowsFailed, setRowsFailed] = useState(false);
 
   const load = useCallback(async () => {
     if (!group) return;
-    const { data } = await supabase.rpc("friend_answers", { p_group: group.id, p_day: day });
+    const { data, error } = await supabase.rpc("friend_answers", { p_group: group.id, p_day: day });
+    setRowsFailed(!!error);
     if (data) setRows(data as FriendRow[]);
   }, [group?.id, day]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -38,7 +41,8 @@ export default function AnswersPage() {
     load();
   }
 
-  if (!rows) return <Screen><p className="mt-20 text-center text-neutral-500">불러오는 중이에요</p></Screen>;
+  if (missing) return <Screen><p className="mt-20 text-center text-neutral-600">없는 모임이에요.</p></Screen>;
+  if (!rows) return <LoadStatus failed={failed || rowsFailed} reload={() => { reload(); load(); }} />;
 
   const unlocked = rows[0]?.unlocked ?? false;
   const doneCount = rows.filter((r) => r.done).length;

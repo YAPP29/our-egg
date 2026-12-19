@@ -5,13 +5,14 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useGroup, useUser } from "@/lib/hooks";
+import { LoadStatus } from "@/components/status";
 import { ErrorText, PrimaryButton, Screen } from "@/components/ui";
 
 export default function LobbyPage() {
   const { code } = useParams<{ code: string }>();
   const user = useUser();
   const router = useRouter();
-  const { group, members, missing } = useGroup(code, user);
+  const { group, members, missing, failed, reload } = useGroup(code, user);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -21,7 +22,7 @@ export default function LobbyPage() {
   }, [group, code, router]);
 
   if (missing) return <Screen><p className="mt-20 text-center text-neutral-600">없는 모임이에요.</p></Screen>;
-  if (!group || !user) return <Screen><p className="mt-20 text-center text-neutral-500">불러오는 중이에요</p></Screen>;
+  if (!group || !user) return <LoadStatus failed={failed} reload={reload} />;
 
   const link = `${window.location.origin}/join/${code}`;
   const isHost = group.host_id === user.id;
