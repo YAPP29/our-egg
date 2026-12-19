@@ -81,6 +81,10 @@ export default function AnswersPage() {
                     <div key={a.id}>
                       <p className="text-[12px] font-bold text-navy">{STEP_LABELS[a.step - 1]}</p>
                       <p className="whitespace-pre-wrap text-[16px] leading-relaxed [overflow-wrap:anywhere]">{a.body}</p>
+                      {a.photo_path && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={a.photo_path} alt={`${r.nickname}님이 올린 사진`} className="mt-2 aspect-4/3 w-full rounded-2xl object-cover" />
+                      )}
                     </div>
                   ))}
                   {!r.is_me && r.answers[0] && (
