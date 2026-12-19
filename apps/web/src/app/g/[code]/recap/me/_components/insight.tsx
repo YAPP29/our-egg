@@ -34,12 +34,12 @@ export function Insight({ typeId, summary, fallback }: { typeId: TypeId; summary
   }, [typeId, summary]);
 
   return (
-    <div className="rounded-2xl bg-white/10 p-4" aria-busy={phase === "loading"}>
-      <p className="flex items-center gap-2 text-[12px] font-bold text-neutral-300">
+    <div className="rounded-2xl bg-white p-5 shadow-soft" aria-busy={phase === "loading"}>
+      <p className="flex items-center gap-2 text-[16px] font-bold text-brand">
         콕콕 인사이트
-        {phase === "loading" && <span className="animate-pulse font-medium text-white/60">불러오는 중…</span>}
+        {phase === "loading" && <span className="animate-pulse text-[12px] font-medium text-sub">불러오는 중…</span>}
       </p>
-      <p className="mt-2 text-[14px] leading-relaxed break-keep">{text}</p>
+      <p className="mt-2 text-[16px] leading-relaxed break-keep">{text}</p>
     </div>
   );
 }
