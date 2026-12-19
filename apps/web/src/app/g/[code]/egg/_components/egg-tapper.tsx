@@ -7,6 +7,7 @@ import { TAPS_TO_HATCH } from "@/lib/hatch";
 import { useHatched, writeHatched } from "@/lib/hatch-state";
 import { Header, Screen } from "@/components/ui";
 import s from "./egg.module.css";
+import { chime, crack, hop, isSoundOn, knock, meow, rumble, setSoundOn } from "./sound";
 
 type Phase = "egg" | "shake" | "split" | "peek" | "jump" | "cat";
 
@@ -16,6 +17,16 @@ const NEXT: Partial<Record<Phase, [Phase, number]>> = {
   split: ["peek", 600],
   peek: ["jump", 1100],
   jump: ["cat", 600],
+};
+
+const PHASE_SOUNDS: Partial<Record<Phase, () => void>> = {
+  split: crack,
+  peek: () => hop(),
+  jump: () => hop(1.5),
+  cat: () => {
+    chime();
+    meow(1.05, 0.12);
+  },
 };
 
 const TAP_TITLES = ["알을 톡톡 두드려 보세요", "어? 방금 꿈틀했어요", "안에서 톡톡 소리가 나요", "금이 쩍 갔어요!", "거의 다 됐어요"];
@@ -85,6 +96,8 @@ export function EggTapper({
   // '바로 깨기'를 누르면 부화 날이 아니어도 두드릴 수 있다.
   const [openedEarly, setOpenedEarly] = useState(false);
   const growing = !hatchDay && !openedEarly;
+  // 이 컴포넌트는 데이터를 받은 뒤 브라우저에서만 그려져서 저장소를 바로 읽어도 된다.
+  const [sound, setSound] = useState(isSoundOn);
 
   useEffect(() => {
     if (hatched && !brokeHere) router.replace(hatchHref);
@@ -93,7 +106,10 @@ export function EggTapper({
   useEffect(() => {
     const next = NEXT[phase];
     if (!next) return;
-    const t = setTimeout(() => setPhase(next[0]), next[1]);
+    const t = setTimeout(() => {
+      setPhase(next[0]);
+      PHASE_SOUNDS[next[0]]?.();
+    }, next[1]);
     return () => clearTimeout(t);
   }, [phase]);
 
@@ -103,11 +119,24 @@ export function EggTapper({
     const last = next >= TAPS_TO_HATCH;
     navigator.vibrate?.(last ? [60, 40, 60, 40, 120] : 30);
     setTaps(next);
+    knock(next);
     if (last) {
+      rumble();
       setPhase("shake");
       setBrokeHere(true);
       writeHatched(true);
     }
+  }
+
+  function pet() {
+    setPets(pets + 1);
+    meow(0.92 + Math.random() * 0.38);
+  }
+
+  function toggleSound() {
+    setSoundOn(!sound);
+    setSound(!sound);
+    if (!sound) knock(1);
   }
 
   function reset() {
@@ -139,7 +168,13 @@ export function EggTapper({
       <Header
         title={groupName}
         back={`/g/${code}`}
-        right={growing && <button type="button" onClick={() => setOpenedEarly(true)} className="-m-2 p-2">바로 깨기</button>}
+        right={
+          growing ? (
+            <button type="button" onClick={() => setOpenedEarly(true)} className="-m-2 p-2">바로 깨기</button>
+          ) : (
+            <button type="button" onClick={toggleSound} aria-pressed={sound} className="-m-2 p-2">{sound ? "소리 켜짐" : "소리 꺼짐"}</button>
+          )
+        }
       />
 
       <div className="flex flex-1 flex-col items-center justify-center text-center">
@@ -166,7 +201,7 @@ export function EggTapper({
               <div className={`${s.piece} ${s.back}`} style={{ clipPath: BACK }} />
               <div className={`${s.piece} ${s.front}`} style={{ clipPath: FRONT }} />
               <div className={`${s.piece} ${s.lid}`} style={{ clipPath: LID }} />
-              <button type="button" disabled={phase !== "cat"} onClick={() => setPets(pets + 1)} aria-label="고양이 쓰다듬기" className={s.cat}>
+              <button type="button" disabled={phase !== "cat"} onClick={pet} aria-label="고양이 쓰다듬기" className={s.cat}>
                 <span key={pets} className={`block h-full ${pets ? s.pet : ""}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/design/hatch/cat.webp" alt="산타 모자를 쓴 고양이" draggable={false} />
