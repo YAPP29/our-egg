@@ -23,13 +23,18 @@ function LoginForm() {
     setBusy(true);
     const email = emailOf(username);
     if (mode === "signup") {
-      const { data, error } = await supabase.auth.signUp({ email, password });
-      if (error || !data.user) {
+      const res = await fetch("/api/signup", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
         setBusy(false);
-        return setError(error?.message.includes("registered") ? "이미 있는 아이디예요." : "가입하지 못했어요. 다시 눌러 주세요.");
+        return setError(body?.error ?? "가입하지 못했어요. 다시 눌러 주세요.");
       }
-      await supabase.from("profiles").insert({ id: data.user.id, username: username.trim().toLowerCase() });
-    } else {
+    }
+    {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
         setBusy(false);
