@@ -8,11 +8,9 @@ import { useParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useGroup, useUser } from "@/lib/hooks";
 import type { FriendRow } from "@/lib/types";
-import { STEP_LABELS, TOPICS } from "@/data/questions";
+import { STEP_LABELS } from "@/data/questions";
 import { LoadStatus } from "@/components/status";
-import { PrimaryButton, Screen } from "@/components/ui";
-
-const stripes = "bg-[repeating-linear-gradient(135deg,#e5e5e5_0_8px,#f5f5f5_8px_16px)]";
+import { Header, PrimaryButton, Screen } from "@/components/ui";
 
 export default function AnswersPage() {
   const params = useParams<{ code: string; day: string }>();
@@ -41,7 +39,7 @@ export default function AnswersPage() {
     load();
   }
 
-  if (missing) return <Screen><p className="mt-20 text-center text-neutral-600">없는 모임이에요.</p></Screen>;
+  if (missing) return <Screen><p className="mt-20 text-center text-sub">없는 모임이에요.</p></Screen>;
   if (!rows) return <LoadStatus failed={failed || rowsFailed} reload={() => { reload(); load(); }} />;
 
   const unlocked = rows[0]?.unlocked ?? false;
@@ -49,60 +47,71 @@ export default function AnswersPage() {
 
   return (
     <Screen>
-      <p className="text-[13px] font-semibold text-neutral-500">DAY {day} · {TOPICS[day]}</p>
-      {!unlocked && (
-        <div className="flex items-center gap-3 rounded-xl bg-neutral-900 p-3 pl-4 text-white">
-          <p className="flex-1 text-[14px] font-bold">내 답을 쓰면 친구 답이 보여요</p>
-          <Link href={`/g/${code}/day/${day}`} className="rounded-lg bg-white px-4 py-2 text-[14px] font-bold text-neutral-900">답하기</Link>
+      <Header title="친구들의 답" back={`/g/${code}`} right={`DAY ${day}`} />
+      {unlocked ? (
+        <div className="mb-2 mt-4 flex flex-col gap-1">
+          <h1 className="text-[28px] font-bold leading-snug">{rows.length}명 중 {doneCount}명이 답했어요</h1>
+          <p className="text-[16px] text-sub">친구의 이야기에 따뜻한 토닥을 보내요.</p>
         </div>
+      ) : (
+        <>
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <h1 className="break-keep text-[28px] font-bold leading-tight">내 답을 쓰면 친구들의 이야기도 열려요</h1>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/design/day-egg.webp" alt="" className="h-[82px] w-[82px] shrink-0 object-contain" />
+          </div>
+          <p className="text-[16px] font-bold">{rows.length}명 중 {doneCount}명이 답했어요</p>
+        </>
       )}
-      <p className="text-[13px] font-semibold text-neutral-600">{rows.length}명 중 {doneCount}명 답함</p>
-      <ul className="flex flex-col gap-3">
-        {rows.map((r) => (
-          <li key={r.member_id} className="flex flex-col gap-2.5 rounded-xl border-2 border-neutral-200 p-3.5">
-            <div className="flex items-center gap-2.5">
-              <span className="h-7 w-7 rounded-full bg-neutral-300" aria-hidden />
-              <span className="text-[14px] font-bold">{r.is_me ? `${r.nickname} (나)` : r.nickname}</span>
-            </div>
-            {!r.done ? (
-              <div className="flex items-center gap-2 rounded-lg bg-neutral-100 p-2 pl-3">
-                <span className="flex-1 text-[14px] text-neutral-600">아직 안 답했어요</span>
-                {/* 콕 찌르기는 ② 담당. 자리만 둔다. */}
-                {!r.is_me && <button disabled className="rounded-lg bg-neutral-900 px-3 py-1.5 text-[13px] font-bold text-white opacity-40">콕 찌르기</button>}
-              </div>
-            ) : r.answers ? (
-              <>
-                {r.answers.map((a) => (
-                  <div key={a.id}>
-                    <p className="text-[12px] font-bold text-neutral-500">{STEP_LABELS[a.step - 1]}</p>
-                    <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{a.body}</p>
-                  </div>
-                ))}
-                {!r.is_me && r.answers[0] && (
-                  <button
-                    onClick={() => pat(r.answers![0].id)}
-                    className={`self-start rounded-full border-2 border-neutral-900 px-3.5 py-1 text-[13px] font-bold ${r.answers[0].patted ? "bg-neutral-900 text-white" : ""}`}
-                  >
-                    토닥 {r.answers[0].pats}
-                  </button>
-                )}
-              </>
-            ) : (
-              <div aria-label="가려진 답" className="flex flex-col gap-1.5">
-                <span className="h-3 rounded bg-neutral-200" />
-                <span className="h-3 w-4/5 rounded bg-neutral-200" />
-                {r.has_photo && <span className={`flex h-16 items-center justify-center rounded-lg text-[12px] text-neutral-500 ${stripes}`}>사진 가려짐</span>}
-              </div>
-            )}
-          </li>
-        ))}
+      <ul className="flex flex-col gap-4">
+        {/* 잠긴 동안 내 자리는 아래 '내 답 쓰기' 버튼이 대신한다 */}
+        {rows.filter((r) => r.done || !r.is_me).map((r) =>
+          !r.done ? (
+            <li key={r.member_id} className="flex min-h-16 items-center justify-between gap-2 rounded-2xl bg-brand-soft px-4 py-3">
+              <span className="min-w-0 break-keep text-[16px]">{r.nickname} · 아직 답이 없어요</span>
+              {/* 콕 찌르기는 ② 담당. 자리만 둔다. */}
+              <button disabled className="shrink-0 text-[14px] font-bold text-brand opacity-40">콕 찌르기</button>
+            </li>
+          ) : (
+            <li key={r.member_id} className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-soft">
+              <p className="text-[16px] font-bold">{r.is_me ? `${r.nickname} (나)` : r.nickname}</p>
+              {r.answers ? (
+                <>
+                  {r.answers.map((a) => (
+                    <div key={a.id}>
+                      <p className="text-[12px] font-bold text-navy">{STEP_LABELS[a.step - 1]}</p>
+                      <p className="whitespace-pre-wrap text-[16px] leading-relaxed [overflow-wrap:anywhere]">{a.body}</p>
+                    </div>
+                  ))}
+                  {!r.is_me && r.answers[0] && (
+                    <button
+                      onClick={() => pat(r.answers![0].id)}
+                      aria-pressed={r.answers[0].patted}
+                      className="-m-2 self-start p-2 text-[16px] font-bold text-sub"
+                    >
+                      <span className="text-brand">{r.answers[0].patted ? "♥" : "♡"}</span> 토닥 {r.answers[0].pats}
+                    </button>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p role="img" aria-label="가려진 답" className="overflow-hidden whitespace-nowrap text-[16px] text-trail-soft">
+                    {"● ".repeat(12)}
+                  </p>
+                  {r.has_photo && <p className="text-[16px] text-sub">사진이 숨겨져 있어요</p>}
+                </>
+              )}
+            </li>
+          ),
+        )}
       </ul>
       <div className="flex-1" />
-      {unlocked && (
+      {unlocked ? (
         // 마무리 투표 화면(08)은 ② 담당. 경로만 이어 둔다.
         <Link href={`/g/${code}/day/${day}/vote`}><PrimaryButton>오늘의 마무리 투표</PrimaryButton></Link>
+      ) : (
+        <Link href={`/g/${code}/day/${day}`}><PrimaryButton>내 답 쓰기</PrimaryButton></Link>
       )}
-      <Link href={`/g/${code}`} className="text-center text-[13px] text-neutral-600 underline">홈으로</Link>
     </Screen>
   );
 }
