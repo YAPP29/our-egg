@@ -85,8 +85,11 @@ export default function GroupHomePage() {
         </svg>
 
         <div className="absolute left-[24%] top-[61px] flex w-[202px] -translate-x-1/2 flex-col items-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={doneDays.length ? "/design/home-egg-20.webp" : "/design/egg-snow.webp"} alt="" className="h-[202px] w-[202px] object-contain" />
+          {/* 알 깨기 인터랙션은 정적 페이지(public/hatch.html)다 */}
+          <a href="/hatch.html" aria-label="알 두드려 보기">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={doneDays.length ? "/design/home-egg-20.webp" : "/design/egg-snow.webp"} alt="" className="h-[202px] w-[202px] object-contain" />
+          </a>
           <p className="text-[20px] font-bold">우리 모임의 알</p>
           <p className="text-[16px] text-sub">회고 {doneDays.length}일 완료</p>
         </div>
