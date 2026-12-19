@@ -82,6 +82,9 @@ export function EggTapper({
   const [phase, setPhase] = useState<Phase>("egg");
   // 이 화면에서 방금 깬 건지, 들어올 때 이미 깨져 있던 건지 구분한다.
   const [brokeHere, setBrokeHere] = useState(false);
+  // '바로 깨기'를 누르면 부화 날이 아니어도 두드릴 수 있다.
+  const [openedEarly, setOpenedEarly] = useState(false);
+  const growing = !hatchDay && !openedEarly;
 
   useEffect(() => {
     if (hatched && !brokeHere) router.replace(hatchHref);
@@ -95,20 +98,16 @@ export function EggTapper({
   }, [phase]);
 
   function onTap() {
-    if (!hatchDay || phase !== "egg") return;
+    if (growing || phase !== "egg") return;
     const next = taps + 1;
     const last = next >= TAPS_TO_HATCH;
     navigator.vibrate?.(last ? [60, 40, 60, 40, 120] : 30);
     setTaps(next);
-    if (last) hatchNow();
-  }
-
-  // 다섯 번째 탭과 '바로 깨기'가 같이 쓴다. '바로 깨기'는 부화 날이 아니어도 깨진다.
-  function hatchNow() {
-    setTaps(TAPS_TO_HATCH);
-    setPhase("shake");
-    setBrokeHere(true);
-    writeHatched(true);
+    if (last) {
+      setPhase("shake");
+      setBrokeHere(true);
+      writeHatched(true);
+    }
   }
 
   function reset() {
@@ -127,7 +126,6 @@ export function EggTapper({
   }
 
   const whole = phase === "egg" || phase === "shake";
-  const growing = !hatchDay && phase === "egg";
   const left = TAPS_TO_HATCH - taps;
   const title = growing ? "알이 자라는 중이에요" : phase === "egg" ? TAP_TITLES[taps] : PHASE_TITLES[phase];
   const hint = growing
@@ -141,7 +139,7 @@ export function EggTapper({
       <Header
         title={groupName}
         back={`/g/${code}`}
-        right={phase === "egg" && <button type="button" onClick={hatchNow} className="-m-2 p-2">바로 깨기</button>}
+        right={growing && <button type="button" onClick={() => setOpenedEarly(true)} className="-m-2 p-2">바로 깨기</button>}
       />
 
       <div className="flex flex-1 flex-col items-center justify-center text-center">
