@@ -13,7 +13,12 @@ export const STEP_LABELS = ["있었던 일", "반성할 점", "이어갈 점"] a
 
 export function questionOf(day: number, step: number): string {
   const topic = TOPICS[day] ?? TOPICS[LAST_DAY];
-  if (step === 1) return `${topic}은 무엇이었나요?`;
+  if (step === 1) {
+    // 주제 뒤에 "은 무엇이었나요?"를 붙이면 어색한 날
+    if (day === 4) return `${topic}은 누구였나요?`;
+    if (day === 5) return `${topic} 하고 싶은 말은 무엇인가요?`;
+    return `${topic}은 무엇이었나요?`;
+  }
   if (step === 2) return "그때로 돌아가면 다르게 하고 싶은 건?";
   return "이 경험에서 내년에도 가져갈 건?";
 }
