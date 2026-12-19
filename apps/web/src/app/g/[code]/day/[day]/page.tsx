@@ -2,14 +2,13 @@
 
 // 05 오늘의 회고 · 3단계 질문: 있었던 일 → 반성할 점 → 이어갈 점
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useGroup, useUser } from "@/lib/hooks";
 import { currentDay } from "@/lib/day";
-import { FALLBACK_SUGGESTIONS, STEP_LABELS, TOPICS, questionOf } from "@/data/questions";
+import { FALLBACK_SUGGESTIONS, STEP_LABELS, questionOf } from "@/data/questions";
 import { LoadStatus, Notice } from "@/components/status";
-import { ErrorText, PrimaryButton, Screen } from "@/components/ui";
+import { ErrorText, Header, PrimaryButton, Screen } from "@/components/ui";
 
 export default function DayPage() {
   const params = useParams<{ code: string; day: string }>();
@@ -61,57 +60,61 @@ export default function DayPage() {
     else router.replace(`/g/${code}/day/${day}/answers`);
   }
 
-  if (missing) return <Screen><p className="mt-20 text-center text-neutral-600">없는 모임이에요.</p></Screen>;
+  if (missing) return <Screen><p className="mt-20 text-center text-sub">없는 모임이에요.</p></Screen>;
   if (!group || !user) return <LoadStatus failed={failed} reload={reload} />;
   if (!(day >= 1 && day <= currentDay(group)))
     return (
       <Screen>
+        <Header title="오늘의 회고" back={`/g/${code}`} />
         <Notice>아직 열리지 않은 날이에요.</Notice>
-        <Link href={`/g/${code}`} className="text-center text-[13px] text-neutral-600 underline">홈으로</Link>
       </Screen>
     );
 
   return (
     <Screen>
-      <p className="text-[13px] font-semibold text-neutral-500">DAY {day} · {TOPICS[day]}</p>
-      <div className="flex gap-2">
+      <Header title="오늘의 회고" back={`/g/${code}`} right={`DAY ${day}`} />
+      <div className="flex rounded-2xl bg-brand-soft p-1">
         {STEP_LABELS.map((label, i) => (
           <button
             key={label}
             onClick={() => i + 1 < step && setStep(i + 1)}
-            className={`rounded-lg border-2 px-3 py-1.5 text-[13px] font-bold ${
-              step === i + 1 ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300 text-neutral-500"
-            }`}
+            aria-current={step === i + 1 ? "step" : undefined}
+            className={`h-11 flex-1 whitespace-nowrap rounded-xl text-[16px] font-bold ${step === i + 1 ? "bg-button text-white" : "text-sub"}`}
           >
-            {"①②③"[i]} {label}
+            {i + 1} {label}
           </button>
         ))}
       </div>
-      <h1 className="text-[22px] font-extrabold leading-snug">{questionOf(day, step)}</h1>
+      <h1 className="break-keep text-[28px] font-bold leading-tight">{questionOf(day, step)}</h1>
       <textarea
         value={texts[step]}
         onChange={(e) => setTexts({ ...texts, [step]: e.target.value })}
-        placeholder="한두 줄이면 충분해요"
+        placeholder="친구들만 볼 수 있는 답을 적어 주세요."
+        aria-label={questionOf(day, step)}
         maxLength={500}
-        className="h-36 resize-none rounded-xl border-2 border-neutral-300 p-3 text-[15px] outline-none focus:border-neutral-900"
+        className="mt-2 h-36 shrink-0 resize-none rounded-2xl bg-white px-4 py-6 text-[16px] shadow-soft outline-none placeholder:text-sub focus:ring-2 focus:ring-brand"
       />
       {step === 1 && (
         <>
-          <p className="text-[13px] font-bold">우리들의 알 제안 · 누르면 입력창에 들어가요</p>
-          <ul className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <p className="text-[20px] font-bold">우리들의 알이 제안해요</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/design/day-egg.webp" alt="" className="h-12 w-12 object-contain" />
+          </div>
+          <ul className="flex flex-col gap-3">
             {suggestions.map((s) => (
               <li key={s.label}>
                 <button
                   onClick={() => setTexts({ ...texts, 1: texts[1] ? `${texts[1]} ${s.label}: ` : `${s.label}: ` })}
-                  className="w-full rounded-xl border-2 border-neutral-200 p-3 text-left text-[14px] leading-snug"
+                  className="min-h-16 w-full break-keep rounded-2xl bg-white px-4 py-3 text-left text-[16px] leading-snug shadow-soft"
                 >
-                  <b>{s.label}</b> · {s.text}
+                  {s.label} {s.text}
                 </button>
               </li>
             ))}
           </ul>
-          <div className="rounded-xl bg-neutral-100 p-3 text-[13px] leading-relaxed text-neutral-600">
-            <p className="font-bold">이어서 물어볼 질문</p>
+          <div className="mt-2 flex flex-col gap-2 text-[16px] text-sub">
+            <p className="text-[14px] font-bold text-brand">이어서 돌아볼 질문</p>
             <p>② {questionOf(day, 2)}</p>
             <p>③ {questionOf(day, 3)}</p>
           </div>
@@ -120,7 +123,7 @@ export default function DayPage() {
       <div className="flex-1" />
       <ErrorText>{error}</ErrorText>
       <PrimaryButton onClick={next} disabled={busy}>
-        {busy ? "저장하는 중이에요" : step < 3 ? "다음 질문 →" : "다 썼어요 · 친구 답 보기"}
+        {busy ? "저장하는 중이에요" : step < 3 ? "다음 질문" : "다 썼어요 · 친구 답 보기"}
       </PrimaryButton>
     </Screen>
   );

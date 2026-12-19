@@ -47,53 +47,62 @@ export async function drawResultImage(day: number, result: VoteResult): Promise<
   const ctx = canvas.getContext("2d")!;
   const family = getComputedStyle(document.body).fontFamily;
   // 화면과 같은 색을 쓰려고 Tailwind 색 변수를 읽는다.
-  const color = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`);
-  const text = (value: string, x: number, y: number, size: number, weight: number, fill = "white") => {
+  const color = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
+  const text = (value: string, x: number, y: number, size: number, weight: number, fill: string, align: CanvasTextAlign = "center") => {
     ctx.font = `${weight} ${size}px ${family}`;
     ctx.fillStyle = fill;
+    ctx.textAlign = align;
     ctx.fillText(value, x, y);
   };
+  const CENTER = WIDTH / 2;
 
-  ctx.fillStyle = color("neutral-900");
+  ctx.fillStyle = "white";
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  const sky = await loadImage("/design/bg.webp");
+  if (sky) ctx.drawImage(sky, 0, 0, WIDTH, (WIDTH * sky.naturalHeight) / sky.naturalWidth);
 
-  let y = 250;
-  text(`우리들의 알 · DAY ${day}`, PAD, y, 36, 600, color("neutral-400"));
-  y += 70;
-  text("가장 다사다난했을 것 같은 사람", PAD, y, 48, 700);
-  y += 130;
-  ctx.font = `800 104px ${family}`;
-  text(wrap(ctx, result.winners.join(", "), INNER, 1)[0], PAD, y, 104, 800);
-  y += 50;
+  text(`콕콕 · DAY ${day}`, CENTER, 200, 36, 700, color("ink"));
+  ctx.fillStyle = "white";
+  ctx.beginPath();
+  ctx.roundRect(CENTER - 190, 240, 380, 84, 42);
+  ctx.fill();
+  text("올해의 다사다난상", CENTER, 298, 46, 700, color("award"));
+  ctx.font = `700 92px ${family}`;
+  text(wrap(ctx, result.winners.join(", "), INNER, 1)[0], CENTER, 430, 92, 700, color("ink"));
+  let y = 490;
 
   const photo = result.topAnswer?.photo ? await loadImage(result.topAnswer.photo) : null;
   if (photo) {
-    drawCover(ctx, photo, PAD, y, INNER, 560);
-    y += 560;
+    drawCover(ctx, photo, PAD, y, INNER, 500);
+    y += 500;
   }
   if (result.topAnswer) {
-    y += 80;
+    y += 86;
     ctx.font = `500 44px ${family}`;
-    for (const line of wrap(ctx, result.topAnswer.text, INNER, 3)) {
-      text(line, PAD, y, 44, 500);
-      y += 64;
+    for (const line of wrap(ctx, `“${result.topAnswer.text}”`, INNER, 3)) {
+      text(line, CENTER, y, 44, 500, color("ink"));
+      y += 62;
     }
   }
 
-  const friends = (await Promise.all(result.friendPhotos.slice(0, 4).map((f) => loadImage(f.photo)))).filter((i) => i !== null);
-  friends.forEach((image, i) => drawCover(ctx, image, PAD + i * 222, y, 198, 198));
-  if (friends.length) y += 198;
+  const friends = (await Promise.all(result.friendPhotos.slice(0, 3).map((f) => loadImage(f.photo)))).filter((i) => i !== null);
+  const left = CENTER - (friends.length * 270 - 36) / 2;
+  friends.forEach((image, i) => drawCover(ctx, image, left + i * 270, y, 234, 234));
+  if (friends.length) y += 234;
 
-  y += 60;
+  y += 80;
   for (const bar of result.bars.slice(0, 5)) {
-    ctx.font = `700 34px ${family}`;
-    text(wrap(ctx, bar.name, 150, 1)[0], PAD, y + 30, 34, 700);
-    ctx.fillStyle = color("neutral-700");
-    ctx.fillRect(PAD + 170, y, INNER - 270, 40);
-    ctx.fillStyle = "white";
-    ctx.fillRect(PAD + 170, y, ((INNER - 270) * bar.percent) / 100, 40);
-    text(`${bar.count}표`, WIDTH - PAD - 70, y + 30, 34, 500, color("neutral-300"));
-    y += 68;
+    const top = bar.count === result.bars[0].count;
+    ctx.font = `700 40px ${family}`;
+    text(wrap(ctx, bar.name, 200, 1)[0], PAD, y, 40, 700, color("ink"), "left");
+    ctx.fillStyle = color(top ? "dot" : "sub");
+    for (let i = 0; i < Math.min(bar.count, 11); i++) {
+      ctx.beginPath();
+      ctx.arc(PAD + 240 + i * 48, y - 14, 18, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    text(`${bar.count}표`, WIDTH - PAD, y, 40, 700, color(top ? "award" : "sub"), "right");
+    y += 64;
   }
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));

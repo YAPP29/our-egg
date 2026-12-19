@@ -21,7 +21,6 @@ export default function HatchPage() {
       <HatchResult
         code={code}
         groupName={data.group.name}
-        variant={data.group.eggVariant}
         groupType={{ name: groupType.name, tagline: groupType.tagline }}
         myType={{ name: myType.name, tagline: myType.tagline }}
       />

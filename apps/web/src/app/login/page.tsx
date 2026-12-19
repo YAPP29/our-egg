@@ -46,24 +46,30 @@ function LoginForm() {
 
   return (
     <Screen>
-      <div className="mt-6 flex flex-col items-center gap-3 text-center">
-        <div className="h-28 w-24 rounded-[50%] bg-neutral-200" aria-hidden />
-        <p className="text-[12px] font-semibold tracking-widest text-neutral-500">CHRISTMAS 2026</p>
-        <h1 className="text-[26px] font-extrabold">우리들의 알</h1>
-        <p className="text-[14px] leading-relaxed text-neutral-600">
+      <p className="mt-5 text-center text-[12px] font-bold text-navy">CHRISTMAS 2026</p>
+      <div className="relative left-1/2 mt-5 h-[232px] w-[350px] -translate-x-1/2" aria-hidden>
+        <div className="absolute left-[139px] top-0 h-[137px] w-[106px] overflow-hidden">
+          <img src="/design/egg-star.webp" alt="" className="absolute -left-[21px] top-0 h-full w-[137px] max-w-none" />
+        </div>
+        <img src="/design/egg-snow.webp" alt="" className="absolute left-[67px] top-[68px] h-[137px] w-[137px]" />
+        <img src="/design/egg-santa.webp" alt="" className="absolute left-[184px] top-[84px] h-[137px] w-[137px] rotate-[8.5deg]" />
+      </div>
+      <div className="flex flex-col gap-3 text-center">
+        <h1 className="text-[24px] font-bold">2026년의 나를 기록해 볼까요?</h1>
+        <p className="text-[16px] leading-6 text-sub">
           친구들과 함께 한 해를 돌아보고
           <br />
-          이브 자정에 알을 깨요.
+          12월 24일에 알을 깨요.
         </p>
       </div>
-      <form onSubmit={submit} className="mt-4 flex flex-col gap-4">
-        <Field label="아이디" value={username} onChange={(e) => setUsername(e.target.value)} autoCapitalize="none" autoComplete="username" />
-        <Field label="비밀번호" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} />
+      <form onSubmit={submit} className="mt-3 flex flex-col gap-3">
+        <Field label="아이디" hideLabel placeholder="아이디를 입력해 주세요" className="h-[60px] rounded-2xl px-5" value={username} onChange={(e) => setUsername(e.target.value)} autoCapitalize="none" autoComplete="username" />
+        <Field label="비밀번호" hideLabel placeholder="비밀번호를 입력해 주세요" className="h-[60px] rounded-2xl px-5" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} />
         <ErrorText>{error}</ErrorText>
-        <PrimaryButton disabled={busy}>{busy ? "잠시만요" : mode === "login" ? "로그인" : "회원가입"}</PrimaryButton>
+        <PrimaryButton className="mt-3" disabled={busy}>{busy ? "잠시만요" : mode === "login" ? "로그인" : "회원가입"}</PrimaryButton>
       </form>
-      <button type="button" className="text-[13px] text-neutral-600" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(""); }}>
-        {mode === "login" ? <>처음이에요? <u className="font-bold">회원가입</u></> : <>이미 가입했어요. <u className="font-bold">로그인</u></>}
+      <button type="button" className="py-3 text-[16px] font-medium text-sub" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(""); }}>
+        {mode === "login" ? <>처음이에요? 회원가입</> : <>이미 가입했어요. 로그인</>}
       </button>
     </Screen>
   );

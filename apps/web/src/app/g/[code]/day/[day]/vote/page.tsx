@@ -2,6 +2,7 @@
 
 // 08 하루의 끝 · 투표
 import { useCallback, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { castVote, getVote } from "@/lib/daily-api";
@@ -9,7 +10,7 @@ import { useLoad } from "@/lib/use-load";
 import { DemoPanel } from "@/components/demo-panel";
 import { PokeButton } from "@/components/poke";
 import { LoadStatus, Notice } from "@/components/status";
-import { ErrorText, PrimaryButton, Screen } from "@/components/ui";
+import { ErrorText, Header, PrimaryButton, Screen } from "@/components/ui";
 
 const LOCK_MESSAGE = {
   closed: "오늘의 투표가 아니에요.",
@@ -40,33 +41,45 @@ export default function VotePage() {
 
   return (
     <Screen>
-      <p className="text-[13px] font-semibold text-neutral-500">DAY {day} · 하루의 끝</p>
-      <h1 className="text-[22px] font-extrabold leading-snug">가장 다사다난했을 것 같은 사람은?</h1>
+      <Header title="하루의 끝" back={base} right={`DAY ${day}`} />
+      <div className="relative mb-2.5 mt-4">
+        <p className="text-[12px] font-bold">오늘의 마무리 투표</p>
+        <h1 className="mt-5 text-[28px] font-bold leading-9">
+          올해 우리 중 가장
+          <br />
+          다사다난했던 사람은?
+        </h1>
+        <Image src="/design/fox.webp" alt="" width={82} height={82} className="absolute -top-5 right-1.5" />
+      </div>
       {data.lock ? (
         <>
           <Notice>{LOCK_MESSAGE[data.lock]}</Notice>
           {data.lock === "no-answer" && (
-            <Link href={`${base}/day/${day}`} className="text-center text-[14px] font-bold underline">답하기</Link>
+            <Link href={`${base}/day/${day}`} className="text-center text-[16px] font-bold text-brand">답하기</Link>
           )}
         </>
       ) : (
-        <fieldset disabled={data.voted} className="flex flex-col gap-3">
+        <fieldset disabled={data.voted} className="flex min-w-0 flex-col gap-4">
           <legend className="sr-only">투표할 친구</legend>
           {data.candidates.map((c) => (
-            <div key={c.id} className="flex items-center gap-3 rounded-xl border-2 border-neutral-200 p-3.5 has-checked:border-neutral-900">
-              <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+            <div
+              key={c.id}
+              className="group flex items-center gap-3 rounded-2xl border border-line bg-white pr-[18px] has-checked:border-selected has-checked:bg-selected has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-brand"
+            >
+              <label className="flex min-w-0 flex-1 cursor-pointer flex-col gap-3.5 py-6 pl-[18px]">
                 <input
                   type="radio"
                   name="target"
                   value={c.id}
                   checked={target === c.id}
                   onChange={() => setTarget(c.id)}
-                  className="h-5 w-5 shrink-0 accent-neutral-900"
+                  className="sr-only"
                 />
-                <span className="min-w-0">
-                  <span className="block text-[15px] font-bold">{c.name}</span>
-                  <span className="block text-[14px] leading-snug text-neutral-600">{c.preview ?? "아직 안 답했어요"}</span>
+                <span className="text-[16px] font-bold">
+                  {c.name}
+                  {target === c.id && " ✓ 선택"}
                 </span>
+                <span className="text-[16px] leading-snug text-sub group-has-checked:text-selected-sub">{c.preview ?? "아직 답하지 않았어요."}</span>
               </label>
               {!c.preview && <PokeButton toId={c.id} name={c.name} left={c.pokesLeft} />}
             </div>
@@ -78,9 +91,8 @@ export default function VotePage() {
       {data.voted ? (
         <PrimaryButton onClick={() => router.push(`${base}/day/${day}/result`)}>결과 보기</PrimaryButton>
       ) : (
-        !data.lock && <PrimaryButton onClick={submit} disabled={!target || busy}>{busy ? "투표하는 중이에요" : "투표하기"}</PrimaryButton>
+        !data.lock && <PrimaryButton onClick={submit} disabled={!target || busy}>{busy ? "투표하는 중이에요" : "투표하고 결과 보기"}</PrimaryButton>
       )}
-      <Link href={base} className="text-center text-[13px] text-neutral-600 underline">홈으로</Link>
       <DemoPanel onChange={reload} />
     </Screen>
   );

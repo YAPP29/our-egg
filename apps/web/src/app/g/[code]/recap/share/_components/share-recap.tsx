@@ -11,7 +11,7 @@ import {
   type ShareScope,
   type TypeId,
 } from "@/lib/hatch";
-import { PrimaryButton, GhostButton, Screen } from "@/components/ui";
+import { GhostButton, Header, PrimaryButton, Screen } from "@/components/ui";
 import { shareText } from "../../_components/share-button";
 import { saveMyShare, useMyShare } from "./share-store";
 
@@ -20,8 +20,6 @@ export interface MyPreview {
   answerCount: number;
   typeId: TypeId;
   topWord: string | null;
-  photoCount: number;
-  pats: number;
 }
 
 export interface FriendCard {
@@ -32,11 +30,10 @@ export interface FriendCard {
   topWord: string | null;
 }
 
-const SCOPES: { id: ShareScope; label: string; hint: string }[] = [
-  { id: "all", label: "5장 전부", hint: "키워드·사진·토닥까지" },
-  { id: "type", label: "유형 장만", hint: "내 유형과 인사이트만" },
+const SCOPES: { id: ShareScope; label: string }[] = [
+  { id: "all", label: "5장 전체" },
+  { id: "type", label: "유형 한 장" },
 ];
-
 
 export function ShareRecap({
   code,
@@ -56,7 +53,7 @@ export function ShareRecap({
   if (myShare === undefined) {
     return (
       <Screen>
-        <p role="status" className="mt-20 text-center text-neutral-500">불러오는 중이에요</p>
+        <p role="status" className="mt-20 text-center text-sub">불러오는 중이에요</p>
       </Screen>
     );
   }
@@ -65,9 +62,9 @@ export function ShareRecap({
     return (
       <Screen>
         <div className="mt-20 flex flex-col items-center gap-3 text-center">
-          <p className="text-[20px] font-extrabold">아직 공유할 리캡이 없어요</p>
-          <p className="text-[14px] text-neutral-500">회고에 하나라도 답하면 내 리캡이 만들어져요.</p>
-          <Link href={`/g/${code}`} className="mt-4 rounded-xl bg-neutral-900 px-5 py-3 text-[15px] font-bold text-white">
+          <p className="text-[20px] font-bold">아직 공유할 리캡이 없어요</p>
+          <p className="text-[16px] text-sub">회고에 하나라도 답하면 내 리캡이 만들어져요.</p>
+          <Link href={`/g/${code}`} className="mt-4 flex h-[52px] items-center rounded-xl bg-button px-8 text-[16px] font-bold text-white">
             홈으로
           </Link>
         </div>
@@ -102,109 +99,101 @@ export function ShareRecap({
 
   return (
     <Screen>
-      <h1 className="text-[22px] leading-snug font-extrabold break-keep">
-        내 리캡을 공유하고
-        <br />
-        친구 리캡을 볼까요?
-      </h1>
-
-      {/* 내 리캡 미리보기 */}
-      <section aria-label="내 리캡 미리보기" className="rounded-2xl bg-neutral-900 p-5 text-white">
-        <p className="text-[12px] font-bold text-white/80">나의 2026 리캡</p>
-        <p className="mt-1 text-[22px] font-extrabold text-neutral-300">{type.name}</p>
-        <p className="text-[13px] text-white/90">{type.tagline}</p>
-        {scope === "all" ? (
-          <ul className="mt-4 flex flex-wrap gap-1.5 text-[12px] font-bold">
-            {me.topWord && <li className="rounded-full bg-white/15 px-2.5 py-1">가장 많이 쓴 말 {me.topWord}</li>}
-            <li className="rounded-full bg-white/15 px-2.5 py-1">사진 {me.photoCount}장</li>
-            {me.pats > 0 && <li className="rounded-full bg-white/15 px-2.5 py-1">최고 토닥 {me.pats}</li>}
-          </ul>
-        ) : (
-          <p className="mt-4 text-[12px] text-white/70">유형 장만 보여 줘요</p>
+      <Header title="리캡 공유" back={`/g/${code}/hatch`} />
+      <div className="mt-4 flex flex-col gap-4">
+        <h1 className="break-keep text-[28px] font-bold leading-[36px]">
+          내 리캡을 공유하고
+          <br />
+          친구 리캡을 볼까요?
+        </h1>
+        {!myShare && friendShares.length > 0 && (
+          <p className="text-[16px] text-sub">친구 {friendShares.length}명의 리캡이 기다리고 있어요.</p>
         )}
-        <Link href={`/g/${code}/recap/me`} className="mt-4 inline-block text-[12px] font-bold text-white/80 underline">
-          내 리캡 다시 보기
-        </Link>
-      </section>
+      </div>
+
+      {/* 내 리캡 미리보기. 누르면 내 리캡을 다시 본다 */}
+      <Link
+        href={`/g/${code}/recap/me`}
+        aria-label="내 리캡 다시 보기"
+        className="mt-1 flex min-h-28 items-center gap-4 rounded-2xl bg-white py-3.5 pl-4 pr-5"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/design/fox.webp" alt="" className="h-[84px] w-[84px] shrink-0 object-contain" />
+        <span className="flex min-w-0 flex-col gap-1.5">
+          <span className="break-keep text-[20px] font-bold">나 · {type.name}</span>
+          <span className="break-keep text-[16px] text-sub">
+            {scope === "type" ? "유형 한 장" : me.topWord ? `5장 / 키워드 ${me.topWord}` : "5장"}
+          </span>
+        </span>
+      </Link>
 
       {/* 공유 범위 */}
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-[15px] font-bold">어디까지 보여 줄까요?</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {SCOPES.map((s) => {
-            const on = scope === s.id;
-            return (
-              <label
-                key={s.id}
-                className={`flex cursor-pointer flex-col gap-0.5 rounded-xl border-2 p-3 ${on ? "border-neutral-900 bg-white" : "border-neutral-200 bg-white"}`}
-              >
-                <input
-                  type="radio"
-                  name="scope"
-                  value={s.id}
-                  checked={on}
-                  onChange={() => chooseScope(s.id)}
-                  className="sr-only"
-                />
-                <span className="text-[15px] font-bold">
-                  {on ? "● " : "○ "}
-                  {s.label}
-                </span>
-                <span className="text-[12px] text-neutral-500">{s.hint}</span>
-              </label>
-            );
-          })}
+      <fieldset className="mt-3">
+        <legend className="mb-3 text-[20px] font-bold">어디까지 보여 줄까요?</legend>
+        <div className="grid grid-cols-2 gap-3.5">
+          {SCOPES.map((s) => (
+            <label
+              key={s.id}
+              className={`flex h-12 cursor-pointer items-center justify-center rounded-xl text-[16px] font-bold focus-within:ring-2 focus-within:ring-brand ${
+                scope === s.id ? "bg-button text-white" : "bg-white text-navy"
+              }`}
+            >
+              <input
+                type="radio"
+                name="scope"
+                value={s.id}
+                checked={scope === s.id}
+                onChange={() => chooseScope(s.id)}
+                className="sr-only"
+              />
+              {s.label}
+            </label>
+          ))}
         </div>
       </fieldset>
 
       {/* 친구 리캡 */}
-      <section aria-label="친구 리캡" className="flex flex-col gap-2">
-        <p className="text-[15px] font-bold">친구 리캡</p>
-        <ul className="grid grid-cols-3 gap-2">
+      <section aria-label="친구들의 리캡" className="mt-3 flex flex-col gap-3">
+        <h2 className="text-[20px] font-bold">친구들의 리캡</h2>
+        <ul className="grid grid-cols-3 gap-2.5">
           {friends.map((f) => {
-            const open = canViewFriendRecap(shares, me.memberId, f.memberId);
+            const open = canViewFriendRecap(shares, me.memberId, f.memberId) && f.answered;
             const friendShared = shares.some((s) => s.memberId === f.memberId);
-            const t = getType(f.typeId);
             return (
-              <li key={f.memberId} className="flex aspect-[3/4] flex-col overflow-hidden rounded-xl border-2 border-neutral-200 bg-white">
-                {open && f.answered ? (
-                  <div className="flex flex-1 flex-col p-2.5">
-                    <span className="text-[12px] font-bold text-neutral-500">{f.nickname}</span>
-                    <span className="mt-1 text-[14px] leading-tight font-extrabold text-neutral-700 break-keep">{t.name}</span>
-                    <span className="flex-1" />
-                    {friendShowsKeywords(shares, f.memberId) && f.topWord ? (
-                      <span className="self-start rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-bold"># {f.topWord}</span>
-                    ) : (
-                      <span className="text-[10px] text-neutral-500">유형만 공유했어요</span>
-                    )}
-                  </div>
-                ) : (
-                  <div className="flex flex-1 flex-col items-center justify-center gap-1 bg-neutral-100 p-2 text-center">
-                    <span className="text-[12px] font-bold">{f.nickname}</span>
-                    <span className="text-[11px] text-neutral-500">
-                      {!friendShared ? "아직 공유 전" : f.answered ? "잠겨 있어요" : "답이 없어요"}
+              <li
+                key={f.memberId}
+                className="flex min-h-[116px] flex-col items-center justify-center gap-2 rounded-2xl border border-line bg-white px-2 py-3 text-center"
+              >
+                {open ? (
+                  <>
+                    <span className="text-[12px] font-bold text-sub">{f.nickname}</span>
+                    <span className="break-keep text-[16px] font-bold leading-tight">{getType(f.typeId).name}</span>
+                    <span className="text-[12px] font-bold text-brand">
+                      {friendShowsKeywords(shares, f.memberId) && f.topWord ? `# ${f.topWord}` : "유형만 공유했어요"}
                     </span>
-                  </div>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-[12px] font-bold text-sub">
+                      {!friendShared ? "아직 공유 전" : f.answered ? "잠김" : "답이 없어요"}
+                    </span>
+                    <span className="text-[16px] font-bold">{f.nickname}</span>
+                  </>
                 )}
               </li>
             );
           })}
         </ul>
-        {!myShare && <p className="text-[12px] text-neutral-500">내 리캡을 공유하면 친구 리캡이 열려요.</p>}
       </section>
 
-      <div className="flex-1" />
-
-      <div className="flex flex-col gap-2">
+      <div className="mt-auto flex flex-col gap-3 pt-5">
         {notice && (
-          <p role="status" className="text-center text-[13px] text-neutral-700">
+          <p role="status" className="text-center text-[14px] text-sub">
             {notice}
           </p>
         )}
         {myShare ? (
-          <p className="flex h-12 items-center justify-center rounded-xl bg-neutral-100 text-[15px] font-bold">
-            모임에 공유했어요
-          </p>
+          <p className="flex h-[52px] items-center justify-center text-[16px] font-bold text-navy">모임에 공유했어요</p>
         ) : (
           <PrimaryButton type="button" onClick={shareToGroup}>
             모임에 공유하고 친구 리캡 보기
@@ -213,8 +202,8 @@ export function ShareRecap({
         <GhostButton type="button" onClick={shareToInsta}>
           인스타에도 올리기
         </GhostButton>
-        <Link href={`/g/${code}/hatch`} className="py-2 text-center text-[13px] text-neutral-500 underline">
-          나중에
+        <Link href={`/g/${code}/hatch`} className="py-2 text-center text-[16px] font-bold text-sub">
+          나중에 할게요
         </Link>
       </div>
     </Screen>

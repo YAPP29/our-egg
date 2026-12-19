@@ -1,25 +1,34 @@
 import type { MouseEvent, ReactNode } from "react";
 
-const EGG_PATH = "M50 5 C78 5 95 55 95 80 C95 108 75 125 50 125 C25 125 5 108 5 80 C5 55 22 5 50 5 Z";
+// 로고 글자 조각의 자리(위, 오른쪽, 아래, 왼쪽). 피그마의 레이어 값을 그대로 옮겼다.
+const LOGO = [
+  ["shadow", "5.54% 0.16% 0.83% 2.56%"],
+  ["kieuk", "0.33% 51.86% 54.01% 3.78%"],
+  ["o", "33.22% 50.21% 37.74% 0.09%"],
+  ["giyeok", "56.93% 54.22% 6.59% 3.55%"],
+  ["kieuk", "0.33% 4.6% 54.01% 51.04%"],
+  ["o", "33.22% 2.95% 37.74% 47.35%"],
+  ["giyeok", "56.93% 6.96% 6.59% 50.81%"],
+];
 
-function Egg({ className = "", children }: { className?: string; children?: ReactNode }) {
+export function Logo() {
   return (
-    <svg viewBox="0 0 100 130" className={className} aria-hidden>
-      <path d={EGG_PATH} className="fill-neutral-200 stroke-neutral-900" strokeWidth="3" />
-      {children}
-    </svg>
+    <h1 aria-label="콕콕" className="relative h-[117px] w-[202px]">
+      {LOGO.map(([part, inset], i) => (
+        <span key={i} className="absolute" style={{ inset }}>
+          <img src={`/design/logo-${part}.svg`} alt="" className="block size-full max-w-none" />
+        </span>
+      ))}
+    </h1>
   );
 }
 
-function Face({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" className={`h-14 w-14 ${className}`} aria-hidden>
-      <circle cx="20" cy="20" r="18" className="fill-white stroke-neutral-900" strokeWidth="2.5" />
-      <circle cx="14" cy="18" r="2" className="fill-neutral-900" />
-      <circle cx="26" cy="18" r="2" className="fill-neutral-900" />
-      <path d="M14 25 Q20 30 26 25" className="fill-none stroke-neutral-900" strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
-  );
+function Egg({ className = "" }: { className?: string }) {
+  return <img src="/design/egg-snow.webp" alt="" className={`w-auto max-w-none ${className}`} />;
+}
+
+function Friend({ name, className = "" }: { name: string; className?: string }) {
+  return <img src={`/design/lobby-${name}.webp`} alt="" className={`h-16 w-16 ${className}`} />;
 }
 
 // 1장: 친구들이 알을 둘러싼 모습
@@ -27,25 +36,25 @@ export function FriendsArt() {
   return (
     <div className="relative h-56 w-56" aria-hidden>
       <Egg className="absolute left-1/2 top-1/2 h-32 -translate-x-1/2 -translate-y-1/2" />
-      <Face className="absolute left-0 top-2" />
-      <Face className="absolute right-0 top-2" />
-      <Face className="absolute bottom-0 left-2" />
-      <Face className="absolute bottom-0 right-2" />
+      <Friend name="fox" className="absolute left-0 top-2" />
+      <Friend name="penguin" className="absolute right-0 top-2" />
+      <Friend name="bunny" className="absolute bottom-0 left-2" />
+      <Friend name="polar" className="absolute bottom-0 right-2" />
     </div>
   );
 }
 
 function HiddenAnswer({ id }: { id: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border-2 border-neutral-900 bg-white p-3">
-      <div className="h-9 w-9 shrink-0 rounded-full bg-neutral-300" />
+    <div className="flex items-center gap-3 rounded-xl border border-line bg-white p-3">
+      <div className="h-9 w-9 shrink-0 rounded-full bg-trail-soft" />
       <svg className="h-10 w-full rounded-md" aria-hidden>
         <defs>
           <pattern id={id} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="5" height="10" className="fill-neutral-300" />
+            <rect width="5" height="10" className="fill-trail-soft" />
           </pattern>
         </defs>
-        <rect width="100%" height="100%" className="fill-neutral-100" />
+        <rect width="100%" height="100%" className="fill-brand-soft" />
         <rect width="100%" height="100%" fill={`url(#${id})`} />
       </svg>
     </div>
@@ -56,7 +65,7 @@ function HiddenAnswer({ id }: { id: string }) {
 export function LockedArt() {
   return (
     <div className="relative flex w-60 flex-col gap-3 pt-10" aria-hidden>
-      <div className="absolute right-2 top-0 rounded-2xl rounded-br-none bg-neutral-900 px-4 py-2 text-[16px] font-extrabold text-white">
+      <div className="absolute right-2 top-0 rounded-2xl rounded-br-none bg-brand px-4 py-2 text-[16px] font-extrabold text-white">
         콕!
       </div>
       <HiddenAnswer id="onboarding-stripe-a" />
@@ -78,14 +87,14 @@ export function VoteArt() {
       {VOTES.map((v) => (
         <div
           key={v.name}
-          className={`flex items-center gap-3 rounded-xl border-2 p-3 ${v.first ? "border-neutral-900 bg-white" : "border-neutral-300 bg-white"}`}
+          className={`flex items-center gap-3 rounded-xl bg-white p-3 ${v.first ? "ring-2 ring-brand" : ""}`}
         >
-          <span className="w-9 shrink-0 text-[14px] font-bold text-neutral-900">{v.name}</span>
-          <div className="h-2.5 flex-1 rounded-full bg-neutral-100">
-            <div className={`h-full rounded-full ${v.width} ${v.first ? "bg-neutral-900" : "bg-neutral-300"}`} />
+          <span className="w-9 shrink-0 text-[14px] font-bold text-ink">{v.name}</span>
+          <div className="h-2.5 flex-1 rounded-full bg-brand-soft">
+            <div className={`h-full rounded-full ${v.width} ${v.first ? "bg-brand" : "bg-trail-soft"}`} />
           </div>
           {v.first ? (
-            <span className="shrink-0 rounded-full bg-neutral-900 px-2 py-0.5 text-[11px] font-bold text-white">1등</span>
+            <span className="shrink-0 rounded-full bg-brand px-2 py-0.5 text-[11px] font-bold text-white">1등</span>
           ) : (
             <span className="w-8 shrink-0" />
           )}
@@ -94,14 +103,6 @@ export function VoteArt() {
     </div>
   );
 }
-
-const CRACKS = [
-  "M50 6 L45 22 L54 34 L47 48",
-  "M12 62 L26 66 L32 78",
-  "M90 66 L76 72 L70 86",
-  "M28 112 L38 100 L34 90",
-  "M68 118 L60 106 L66 94",
-];
 
 // 전역 스타일을 건드리지 않으려고 keyframes 대신 Web Animations API로 흔든다.
 function wobble(e: MouseEvent<HTMLButtonElement>) {
@@ -118,15 +119,11 @@ function wobble(e: MouseEvent<HTMLButtonElement>) {
   );
 }
 
-// 4장: 금이 간 알. 두드리면 흔들린다.
-export function CrackedEggArt() {
+// 마지막 장: 두드리면 흔들린다.
+export function TapEggArt() {
   return (
     <button type="button" onClick={wobble} aria-label="알 두드리기" className="origin-bottom touch-manipulation">
-      <Egg className="h-48">
-        {CRACKS.map((d) => (
-          <path key={d} d={d} className="fill-none stroke-neutral-900" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        ))}
-      </Egg>
+      <Egg className="h-56" />
     </button>
   );
 }
@@ -136,7 +133,7 @@ export function InviteArt() {
   return (
     <div className="relative h-44 w-44" aria-hidden>
       <Egg className="absolute left-1/2 top-0 h-40 -translate-x-1/2" />
-      <Face className="absolute bottom-0 right-0" />
+      <Friend name="fox" className="absolute bottom-0 right-0" />
     </div>
   );
 }

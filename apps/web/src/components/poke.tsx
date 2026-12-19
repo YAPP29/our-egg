@@ -22,13 +22,13 @@ export function PokeButton({ toId, name, left }: { toId: string; name: string; l
 
   return (
     <span className="flex shrink-0 items-center gap-2">
-      <span role="status" className="text-[12px] text-neutral-500">{state.message}</span>
+      <span role="status" className="text-[12px] text-sub">{state.message}</span>
       <button
         type="button"
         onClick={onClick}
         disabled={busy || state.left === 0}
         aria-label={`${name}님 콕 찌르기`}
-        className="rounded-lg bg-neutral-900 px-3 py-1.5 text-[13px] font-bold text-white disabled:opacity-40"
+        className="py-2 text-[16px] font-medium text-brand disabled:opacity-40"
       >
         콕 찌르기
       </button>
@@ -46,8 +46,8 @@ export function PokeBadge() {
   const { data } = useLoad(getMyPokes);
   if (!data?.count) return null;
   return (
-    <p role="status" className="flex items-center gap-2.5 rounded-xl bg-neutral-900 p-3 text-[14px] font-bold text-white">
-      <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-white px-1.5 text-[13px] text-neutral-900">{data.count}</span>
+    <p role="status" className="flex items-center gap-2.5 rounded-2xl border border-line bg-white p-4 text-[14px] font-bold text-ink">
+      <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-brand px-1.5 text-[13px] text-white">{data.count}</span>
       {data.names.join(", ")}님이 콕 찔렀어요, 오늘 질문이 남았어요
     </p>
   );
@@ -75,10 +75,10 @@ export function PushToggle() {
     }
   }
 
-  if (message) return <p role="status" className="text-[13px] text-neutral-600">{message}</p>;
+  if (message) return <p role="status" className="text-[14px] text-sub">{message}</p>;
   if (!available) return null;
   return (
-    <button onClick={enable} className="self-start rounded-full border-2 border-neutral-900 px-3.5 py-1 text-[13px] font-bold">
+    <button onClick={enable} className="self-start rounded-full bg-white px-3.5 py-1.5 text-[14px] font-bold text-brand">
       콕 알림 받기
     </button>
   );

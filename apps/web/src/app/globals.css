@@ -3,19 +3,30 @@
 :root {
   /* 화면이 밝은 색으로만 디자인돼 있어서 기기의 다크 모드를 따르지 않는다 */
   color-scheme: light;
-  --background: #ffffff;
-  --foreground: #171717;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* 피그마 "17:00 최종" 섹션의 값. 화면 파일에는 색 코드를 적지 않고 여기 이름을 쓴다 */
+@theme {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --color-ink: #101318;
+  --color-button: #0e1014;
+  --color-sub: #465d74;
+  --color-navy: #174c89;
+  --color-award: #175bb2;
+  --color-brand: #0070ff;
+  --color-brand-soft: #ebf4ff;
+  --color-step: #2675ea;
+  --color-dot: #2782df;
+  --color-trail: #558cdc;
+  --color-trail-soft: #aecdef;
+  --color-selected: #2b2b2b;
+  --color-selected-sub: #e5f3ff;
+  --color-line: #e5e5e5;
+  --shadow-soft: 0 1px 8.7px #c1e8ff;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-brand-soft);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
 }

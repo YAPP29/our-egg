@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/hooks";
 import type { Group } from "@/lib/types";
-import { ErrorText, Field, PrimaryButton, Screen } from "@/components/ui";
+import { ErrorText, Field, Header, PrimaryButton, Screen } from "@/components/ui";
 
 export default function JoinPage() {
   const { code } = useParams<{ code: string }>();
@@ -44,13 +44,15 @@ export default function JoinPage() {
     go(group);
   }
 
-  if (missing) return <Screen><p className="mt-20 text-center text-neutral-600">없는 초대 링크예요.</p></Screen>;
-  if (!group) return <Screen><p className="mt-20 text-center text-neutral-500">불러오는 중이에요</p></Screen>;
+  if (missing) return <Screen><p className="mt-20 text-center text-sub">없는 초대 링크예요.</p></Screen>;
+  if (!group) return <Screen><p className="mt-20 text-center text-sub">불러오는 중이에요</p></Screen>;
   return (
     <Screen>
-      <h1 className="mt-6 text-[26px] font-extrabold leading-tight">‘{group.name}’에<br />초대받았어요</h1>
+      <Header title="모임 들어가기" />
+      <h1 className="mt-8 break-keep text-center text-[28px] font-bold leading-9 [overflow-wrap:anywhere]">‘{group.name}’에<br />초대받았어요</h1>
+      <img src="/design/new-dog.webp" alt="" className="mx-auto h-[234px] w-auto" />
       <form onSubmit={submit} className="flex flex-1 flex-col gap-4">
-        <Field label="내 닉네임" value={nickname} onChange={(e) => setNickname(e.target.value)} maxLength={12} />
+        <Field label="내 닉네임" placeholder="친구들이 알아볼 이름을 입력해 주세요" value={nickname} onChange={(e) => setNickname(e.target.value)} maxLength={12} />
         <ErrorText>{error}</ErrorText>
         <div className="flex-1" />
         <PrimaryButton disabled={busy}>{busy ? "들어가는 중이에요" : "모임 들어가기"}</PrimaryButton>

@@ -5,7 +5,7 @@ import { GhostButton, Screen } from "./ui";
 export function LoadStatus({ failed, reload }: { failed: boolean; reload: () => void }) {
   return (
     <Screen>
-      <p role="status" className="mt-20 text-center text-neutral-500">
+      <p role="status" className="mt-20 text-center text-[16px] text-sub">
         {failed ? "불러오지 못했어요." : "불러오는 중이에요"}
       </p>
       {failed && <GhostButton onClick={reload}>다시 불러오기</GhostButton>}
@@ -14,5 +14,5 @@ export function LoadStatus({ failed, reload }: { failed: boolean; reload: () => 
 }
 
 export function Notice({ children }: { children: ReactNode }) {
-  return <p className="rounded-xl bg-neutral-100 p-4 text-center text-[14px] leading-relaxed text-neutral-600">{children}</p>;
+  return <p className="break-keep rounded-2xl bg-white p-5 text-center text-[16px] leading-relaxed text-sub">{children}</p>;
 }

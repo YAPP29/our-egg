@@ -15,22 +15,27 @@ import {
 } from "@/lib/hatch";
 import { newId, updateMatch } from "./store";
 
+// 댓글마다 돌아가며 붙이는 동물 얼굴
+const AVATARS = ["bunny", "penguin", "polar", "fox"];
+
 interface Props {
   post: Post;
+  /** 첫 글은 댓글까지 펼쳐 보여 준다 */
+  defaultOpen: boolean;
   comments: Comment[];
   liked: string[];
   reported: string[];
   nickname: string;
 }
 
-export function PostCard({ post, comments, liked, reported, nickname }: Props) {
-  const [open, setOpen] = useState(false);
+export function PostCard({ post, defaultOpen, comments, liked, reported, nickname }: Props) {
+  const [open, setOpen] = useState(defaultOpen);
   const [confirming, setConfirming] = useState(false);
   const [draft, setDraft] = useState("");
 
   if (isHidden(reported, post.id)) {
     return (
-      <li className="rounded-xl bg-neutral-100 px-4 py-4 text-center text-[13px] font-bold text-neutral-500">신고한 글이에요</li>
+      <li className="rounded-2xl bg-brand-soft p-5 text-center text-[16px] font-bold text-sub">신고한 글이에요</li>
     );
   }
 
@@ -59,55 +64,46 @@ export function PostCard({ post, comments, liked, reported, nickname }: Props) {
   }
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border-2 border-neutral-200 p-4">
-      <div className="flex items-center gap-2">
-        <span className="text-[15px] font-bold">{post.nickname}</span>
-        {post.mine && <span className="rounded-full bg-neutral-900 px-1.5 py-0.5 text-[11px] font-bold text-white">나</span>}
-        <span className="ml-auto rounded-full border-2 border-neutral-200 px-2.5 py-0.5 text-[12px] font-bold text-neutral-500">
-          {topicLabel(post.topic)}
-        </span>
-      </div>
-
-      <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed">{post.body}</p>
-
-      <div className="flex items-center gap-2">
-        <button
-          onClick={() => updateMatch((s) => ({ ...s, liked: toggleLike(s.liked, post.id) }))}
-          aria-pressed={isLiked}
-          className={`rounded-full border-2 px-3 py-1.5 text-[13px] font-bold transition-colors ${
-            isLiked ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200 bg-white text-neutral-900"
-          }`}
-        >
-          나도 그랬어요 {likeCount(post, liked)}
-        </button>
-        <button
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          className="rounded-full px-3 py-1.5 text-[13px] font-bold text-neutral-500"
-        >
-          댓글 {list.length}
-        </button>
-        {!post.mine && (
-          <button onClick={() => setConfirming(true)} className="ml-auto px-1 py-1.5 text-[12px] text-neutral-500 underline">
-            신고
+    <li className="flex flex-col gap-4">
+      <div className={`flex flex-col gap-3 rounded-2xl px-4 pb-2 pt-5 ${open ? "bg-white shadow-soft" : "bg-brand-soft"}`}>
+        <p className={`break-words text-[16px] font-bold ${open ? "text-brand" : ""}`}>
+          {post.nickname}
+          {post.mine && " (나)"} · {topicLabel(post.topic)}
+        </p>
+        <p className={`whitespace-pre-wrap break-words text-[16px] leading-relaxed ${open ? "" : "text-sub"}`}>{post.body}</p>
+        <div className="flex items-center gap-3 text-[12px] text-sub">
+          <button
+            onClick={() => updateMatch((s) => ({ ...s, liked: toggleLike(s.liked, post.id) }))}
+            aria-pressed={isLiked}
+            className={`py-3 ${isLiked ? "font-bold text-brand" : ""}`}
+          >
+            {isLiked ? "♥" : "♡"} 나도 그랬어요 {likeCount(post, liked)}
           </button>
-        )}
+          <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="py-3">
+            댓글 {list.length}
+          </button>
+          {!post.mine && (
+            <button onClick={() => setConfirming(true)} className="py-3">
+              신고
+            </button>
+          )}
+        </div>
       </div>
 
       {confirming && (
-        <div className="flex flex-col gap-2 rounded-xl border-2 border-red-600 bg-white p-3" role="alertdialog" aria-label="신고 확인">
-          <p className="text-[14px] font-bold text-red-600">이 글을 신고할까요?</p>
-          <p className="text-[12px] text-neutral-500">신고한 글은 내 화면에서 바로 가려져요.</p>
+        <div className="flex flex-col gap-2 rounded-2xl border border-red-600 bg-white p-4" role="alertdialog" aria-label="신고 확인">
+          <p className="text-[16px] font-bold text-red-600">이 글을 신고할까요?</p>
+          <p className="text-[12px] text-sub">신고한 글은 내 화면에서 바로 가려져요.</p>
           <div className="flex gap-2">
             <button
               onClick={() => setConfirming(false)}
-              className="h-10 flex-1 rounded-xl border-2 border-neutral-200 bg-white text-[14px] font-bold"
+              className="h-11 flex-1 rounded-xl bg-brand-soft text-[16px] font-bold text-brand"
             >
               취소
             </button>
             <button
               onClick={() => updateMatch((s) => ({ ...s, reported: reportPost(s.reported, post.id) }))}
-              className="h-10 flex-1 rounded-xl bg-red-600 text-[14px] font-bold text-white"
+              className="h-11 flex-1 rounded-xl bg-red-600 text-[16px] font-bold text-white"
             >
               신고하기
             </button>
@@ -116,20 +112,24 @@ export function PostCard({ post, comments, liked, reported, nickname }: Props) {
       )}
 
       {open && (
-        <div className="flex flex-col gap-3 border-t-2 border-neutral-100 pt-3">
+        <div className="flex flex-col gap-4">
           {list.length === 0 ? (
-            <p className="text-[13px] text-neutral-500">아직 댓글이 없어요. 첫 댓글을 남겨 보세요.</p>
+            <p className="px-1 text-[16px] text-sub">아직 댓글이 없어요. 첫 댓글을 남겨 보세요.</p>
           ) : (
-            <ul className="flex flex-col gap-2.5">
-              {list.map((c) => (
-                <li key={c.id} className="text-[14px] leading-relaxed">
-                  <span className="mr-1.5 font-bold">{c.nickname}</span>
-                  <span className="break-words">{c.body}</span>
+            <ul className="flex flex-col gap-4">
+              {list.map((c, i) => (
+                <li key={c.id} className="flex items-center gap-3.5 px-0.5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/design/lobby-${AVATARS[i % AVATARS.length]}.webp`} alt="" className="h-9 w-9 shrink-0 object-contain" />
+                  <div className="min-w-0">
+                    <p className="text-[12px] text-sub">{c.nickname}</p>
+                    <p className="break-words text-[16px]">{c.body}</p>
+                  </div>
                 </li>
               ))}
             </ul>
           )}
-          <div className="flex gap-2">
+          <div className="flex h-12 items-center gap-3 rounded-xl border border-line bg-white px-4 focus-within:ring-2 focus-within:ring-brand">
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
@@ -138,14 +138,14 @@ export function PostCard({ post, comments, liked, reported, nickname }: Props) {
                 if (e.key === "Enter" && !e.nativeEvent.isComposing) addComment();
               }}
               maxLength={COMMENT_MAX}
-              placeholder="댓글 달기"
-              aria-label="댓글 달기"
-              className="h-10 min-w-0 flex-1 rounded-xl border-2 border-neutral-300 bg-white px-3 text-[14px] outline-none focus:border-neutral-900"
+              placeholder="댓글 남기기"
+              aria-label="댓글 남기기"
+              className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-sub"
             />
             <button
               onClick={addComment}
               disabled={!canComment}
-              className="h-10 shrink-0 rounded-xl bg-neutral-900 px-4 text-[14px] font-bold text-white disabled:opacity-40"
+              className="h-full shrink-0 text-[16px] font-bold text-brand disabled:opacity-40"
             >
               등록
             </button>

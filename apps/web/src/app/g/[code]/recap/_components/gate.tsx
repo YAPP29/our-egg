@@ -20,7 +20,7 @@ export function RecapGate({ children }: { children: (data: HatchData, code: stri
       <Screen>
         <div className="mt-20 flex flex-col gap-3">
           <Notice>12/24 알이 깨지면 열려요</Notice>
-          <Link href={`/g/${code}/egg`} className="py-2 text-center text-[13px] text-neutral-500 underline">
+          <Link href={`/g/${code}/egg`} className="py-2 text-center text-[16px] font-bold text-sub">
             알 보러 가기
           </Link>
         </div>
@@ -36,9 +36,9 @@ export function EmptyRecap({ title, body, href }: { title: string; body: string;
   return (
     <Screen>
       <div className="mt-20 flex flex-col items-center gap-3 text-center">
-        <p className="text-[20px] font-extrabold text-neutral-900">{title}</p>
-        <p className="text-[14px] text-neutral-500">{body}</p>
-        <Link href={href} className="mt-4 rounded-xl bg-neutral-900 px-5 py-3 text-[15px] font-bold text-white">
+        <p className="text-[20px] font-bold">{title}</p>
+        <p className="text-[16px] text-sub">{body}</p>
+        <Link href={href} className="mt-4 flex h-[52px] items-center rounded-xl bg-button px-8 text-[16px] font-bold text-white">
           홈으로
         </Link>
       </div>
