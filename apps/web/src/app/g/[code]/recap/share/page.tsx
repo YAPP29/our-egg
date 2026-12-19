@@ -25,8 +25,6 @@ function SharePage({ data, code }: { data: HatchData; code: string }) {
     answerCount: mine.answerCount,
     typeId: mine.typeId,
     topWord: mine.topWords[0]?.word ?? null,
-    photoCount: mine.photos.filter((p) => p.photoUrl).length,
-    pats: mine.mostPatted?.pats ?? 0,
   };
   const friends: FriendCard[] = others.map((m) => {
     const r = buildMemberRecap(m.id, answers, topics.length);
