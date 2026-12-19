@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/hooks";
-import { ErrorText, Field, PrimaryButton, Screen } from "@/components/ui";
+import { ErrorText, Field, Header, PrimaryButton, Screen } from "@/components/ui";
 
 const newCode = () => Math.random().toString(36).slice(2, 8);
 
@@ -34,12 +34,14 @@ export default function NewGroupPage() {
 
   return (
     <Screen>
-      <h1 className="mt-6 text-[26px] font-extrabold leading-tight">우리 모임을<br />만들어요</h1>
-      <form onSubmit={submit} className="flex flex-1 flex-col gap-4">
-        <Field label="내 닉네임" value={nickname} onChange={(e) => setNickname(e.target.value)} maxLength={12} />
-        <Field label="모임 이름" value={name} onChange={(e) => setName(e.target.value)} maxLength={20} />
+      <Header title="모임 만들기" />
+      <h1 className="mt-8 text-center text-[28px] font-bold leading-9">우리만의 모임을<br />만들어 봐요</h1>
+      <img src="/design/new-dog.webp" alt="" className="mx-auto h-[234px] w-auto" />
+      <form onSubmit={submit} className="flex flex-1 flex-col gap-8">
+        <Field label="내 닉네임" placeholder="친구들이 알아볼 이름을 입력해 주세요" value={nickname} onChange={(e) => setNickname(e.target.value)} maxLength={12} />
+        <Field label="모임 이름" placeholder="예시 눈꽃 모임" value={name} onChange={(e) => setName(e.target.value)} maxLength={20} />
         <ErrorText>{error}</ErrorText>
-        <div className="flex-1" />
+        <p className="mt-auto text-center text-[12px] text-sub">초대 링크가 있다면 바로 참여할 수 있어요.</p>
         <PrimaryButton disabled={busy || !user}>{busy ? "만드는 중이에요" : "모임 만들기"}</PrimaryButton>
       </form>
     </Screen>
