@@ -82,6 +82,9 @@ export function EggTapper({
   const [phase, setPhase] = useState<Phase>("egg");
   // 이 화면에서 방금 깬 건지, 들어올 때 이미 깨져 있던 건지 구분한다.
   const [brokeHere, setBrokeHere] = useState(false);
+  // '바로 깨기'를 누르면 부화 날이 아니어도 두드릴 수 있다.
+  const [openedEarly, setOpenedEarly] = useState(false);
+  const growing = !hatchDay && !openedEarly;
 
   useEffect(() => {
     if (hatched && !brokeHere) router.replace(hatchHref);
@@ -95,7 +98,7 @@ export function EggTapper({
   }, [phase]);
 
   function onTap() {
-    if (!hatchDay || phase !== "egg") return;
+    if (growing || phase !== "egg") return;
     const next = taps + 1;
     const last = next >= TAPS_TO_HATCH;
     navigator.vibrate?.(last ? [60, 40, 60, 40, 120] : 30);
@@ -124,8 +127,8 @@ export function EggTapper({
 
   const whole = phase === "egg" || phase === "shake";
   const left = TAPS_TO_HATCH - taps;
-  const title = !hatchDay ? "알이 자라는 중이에요" : phase === "egg" ? TAP_TITLES[taps] : PHASE_TITLES[phase];
-  const hint = !hatchDay
+  const title = growing ? "알이 자라는 중이에요" : phase === "egg" ? TAP_TITLES[taps] : PHASE_TITLES[phase];
+  const hint = growing
     ? `지금은 금 ${cracks}줄. 회고를 마칠 때마다 1줄씩 늘어나요`
     : phase === "cat"
       ? pets ? `${pets}번 쓰다듬었어요` : "고양이를 쓰다듬어 보세요"
@@ -133,10 +136,14 @@ export function EggTapper({
 
   return (
     <Screen>
-      <Header title={groupName} back={`/g/${code}`} />
+      <Header
+        title={groupName}
+        back={`/g/${code}`}
+        right={growing && <button type="button" onClick={() => setOpenedEarly(true)} className="-m-2 p-2">바로 깨기</button>}
+      />
 
       <div className="flex flex-1 flex-col items-center justify-center text-center">
-        <p className="text-[16px] font-bold text-brand">{hatchDay ? "12월 24일 · 마지막 날" : "12월 24일에 깰 수 있어요"}</p>
+        <p className="text-[16px] font-bold text-brand">{growing ? "12월 24일에 깰 수 있어요" : "12월 24일 · 마지막 날"}</p>
         <h1 aria-live="polite" className="mt-3.5 text-[28px] font-bold leading-snug">{title}</h1>
 
         <div className={`${s.stage} mt-14`} data-phase={phase}>
@@ -151,7 +158,7 @@ export function EggTapper({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/design/hatch/egg.webp" alt="" draggable={false} />
-              <Cracks count={Math.min(hatchDay ? taps : cracks, 4)} />
+              <Cracks count={Math.min(growing ? cracks : taps, 4)} />
             </button>
           ) : (
             <>
@@ -186,7 +193,7 @@ export function EggTapper({
           )}
         </div>
 
-        {hatchDay && phase !== "cat" && (
+        {!growing && phase !== "cat" && (
           <div className={`mt-14 flex gap-4 ${whole ? "" : "invisible"}`} aria-hidden>
             {Array.from({ length: TAPS_TO_HATCH }, (_, i) => (
               <span key={i} className={`h-3.5 w-3.5 rounded-full border-2 ${i < taps ? "border-ink bg-ink" : "border-navy"}`} />
