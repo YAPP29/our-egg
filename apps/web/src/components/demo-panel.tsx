@@ -26,9 +26,9 @@ export function DemoPanel({ onChange }: { onChange: () => void }) {
       </button>
     );
 
-  const button = "rounded-lg border-2 border-neutral-900 px-3 py-1.5 text-[13px] font-bold";
+  const button = "rounded-lg bg-brand-soft text-brand px-3 py-1.5 text-[13px] font-bold";
   return (
-    <aside aria-label="시연 도구" className="fixed inset-x-0 bottom-0 mx-auto flex max-w-[420px] flex-col gap-3 rounded-t-2xl border-2 border-neutral-900 bg-white p-4 text-neutral-900">
+    <aside aria-label="시연 도구" className="fixed inset-x-0 bottom-0 mx-auto flex max-w-[420px] flex-col gap-3 rounded-t-2xl border border-line bg-white p-4 text-ink">
       <div className="flex items-center justify-between text-[13px] font-bold">
         시연 도구 · {demo.hatched ? "12/24 부화 시간" : `DAY ${demo.day}`}
         <button onClick={() => setDemo(null)} className="px-2 py-1 underline">닫기</button>
@@ -44,7 +44,7 @@ export function DemoPanel({ onChange }: { onChange: () => void }) {
             key={m.id}
             aria-pressed={m.id === demo.me.id}
             onClick={() => run(() => setDemoMember(m.id))}
-            className="rounded-full border-2 border-neutral-300 px-3 py-1 text-[13px] aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white"
+            className="rounded-full border border-line px-3 py-1 text-[13px] aria-pressed:border-button aria-pressed:bg-button aria-pressed:text-white"
           >
             {m.name}
           </button>

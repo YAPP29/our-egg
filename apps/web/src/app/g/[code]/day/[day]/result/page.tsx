@@ -4,13 +4,13 @@
 /* eslint-disable @next/next/no-img-element -- 친구가 올린 사진이라 크기와 주소를 미리 알 수 없다 */
 import { useCallback, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { getResult } from "@/lib/daily-api";
 import type { VoteResult } from "@/lib/store";
 import { useLoad } from "@/lib/use-load";
 import { DemoPanel } from "@/components/demo-panel";
 import { LoadStatus, Notice } from "@/components/status";
-import { PrimaryButton, Screen } from "@/components/ui";
+import { GhostButton, Header, PrimaryButton, Screen } from "@/components/ui";
 import { VoteBars } from "@/components/vote-bars";
 import { drawResultImage } from "../_components/result-image";
 
@@ -18,25 +18,25 @@ export default function ResultPage() {
   const params = useParams<{ code: string; day: string }>();
   const day = Number(params.day);
   const base = `/g/${params.code}`;
+  const router = useRouter();
   const { data: result, failed, reload } = useLoad(useCallback(() => getResult(day), [day]));
 
   if (result === undefined) return <LoadStatus failed={failed} reload={reload} />;
 
   return (
     <Screen>
-      <p className="text-[13px] font-semibold text-neutral-500">DAY {day} · 투표 결과</p>
+      <Header title="오늘의 투표 결과" back={base} right={`DAY ${day}`} />
       {result ? (
         <ResultCard day={day} result={result} />
       ) : (
         <>
           <Notice>투표하면 결과가 열려요.</Notice>
-          <Link href={`${base}/day/${day}/vote`} className="text-center text-[14px] font-bold underline">투표하러 가기</Link>
+          <Link href={`${base}/day/${day}/vote`} className="text-center text-[16px] font-bold text-brand">투표하러 가기</Link>
         </>
       )}
       <div className="flex-1" />
       {result && <ShareButton day={day} result={result} />}
-      <Link href={`${base}/records`} className="text-center text-[13px] text-neutral-600 underline">회고 기록 보기</Link>
-      <Link href={base} className="text-center text-[13px] text-neutral-600 underline">홈으로</Link>
+      <GhostButton onClick={() => router.push(base)}>{result ? "오늘 회고 끝 · 지도로" : "지도로"}</GhostButton>
       <DemoPanel onChange={reload} />
     </Screen>
   );
@@ -44,27 +44,30 @@ export default function ResultPage() {
 
 function ResultCard({ day, result }: { day: number; result: VoteResult }) {
   return (
-    <article className="flex flex-col gap-4 rounded-2xl border-2 border-neutral-900 p-4">
-      <div>
-        <p className="text-[13px] font-semibold text-neutral-600">가장 다사다난했을 것 같은 사람</p>
-        <h1 className="text-[26px] font-extrabold">{result.winners.join(", ")}</h1>
+    <article className="mt-5 flex flex-col gap-5">
+      <div className="flex flex-col items-center gap-2 text-center">
+        <p className="rounded-full bg-white px-2 py-[5px] text-[16px] font-bold leading-[19px] text-award">올해의 다사다난상</p>
+        <h1 className="break-keep text-[32px] font-bold leading-[38px]">{result.winners.join(", ")}</h1>
       </div>
       {result.topAnswer?.photo && (
-        <img src={result.topAnswer.photo} alt={`${result.bars[0].name}님이 DAY ${day}에 올린 사진`} className="aspect-4/3 w-full rounded-xl object-cover" />
+        <img src={result.topAnswer.photo} alt={`${result.bars[0].name}님이 DAY ${day}에 올린 사진`} className="h-[196px] w-full rounded-2xl object-cover" />
       )}
-      {result.topAnswer && <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{result.topAnswer.text}</p>}
+      {result.topAnswer && (
+        <p className="whitespace-pre-wrap break-keep py-2 text-center text-[16px] font-medium leading-relaxed [overflow-wrap:anywhere]">“{result.topAnswer.text}”</p>
+      )}
       {result.friendPhotos.length > 0 && (
-        <ul className="grid grid-cols-4 gap-2">
-          {result.friendPhotos.slice(0, 4).map((f) => (
+        <ul className="grid grid-cols-3 gap-[13px] px-1.5">
+          {result.friendPhotos.slice(0, 3).map((f) => (
             <li key={f.name}>
-              <img src={f.photo} alt={`${f.name}님이 올린 사진`} className="aspect-square w-full rounded-lg object-cover" />
-              <p className="mt-1 truncate text-center text-[12px] text-neutral-600">{f.name}</p>
+              <img src={f.photo} alt={`${f.name}님이 올린 사진`} className="aspect-square w-full object-cover" />
             </li>
           ))}
         </ul>
       )}
-      <VoteBars bars={result.bars} />
-      <p className="text-[13px] text-neutral-500">{result.total}명 중 {result.voted}명 투표함</p>
+      <div className="px-1 pt-2">
+        <VoteBars bars={result.bars} />
+      </div>
+      <p className="px-1 text-right text-[12px] text-sub">{result.total}명 중 {result.voted}명 투표함</p>
     </article>
   );
 }
@@ -95,8 +98,8 @@ function ShareButton({ day, result }: { day: number; result: VoteResult }) {
 
   return (
     <>
-      <p role="status" className="text-center text-[13px] text-neutral-600">{message}</p>
-      <PrimaryButton onClick={share} disabled={busy}>{busy ? "카드를 만드는 중이에요" : "인스타 스토리에 공유"}</PrimaryButton>
+      <p role="status" className="text-center text-[14px] text-sub empty:hidden">{message}</p>
+      <PrimaryButton onClick={share} disabled={busy}>{busy ? "카드를 만드는 중이에요" : "인스타그램 스토리에 공유"}</PrimaryButton>
     </>
   );
 }
