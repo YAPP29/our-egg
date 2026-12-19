@@ -2,10 +2,13 @@
 
 // 05 오늘의 회고 · 3단계 질문: 있었던 일 → 반성할 점 → 이어갈 점
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useGroup, useUser } from "@/lib/hooks";
+import { currentDay } from "@/lib/day";
 import { FALLBACK_SUGGESTIONS, STEP_LABELS, TOPICS, questionOf } from "@/data/questions";
+import { LoadStatus, Notice } from "@/components/status";
 import { ErrorText, PrimaryButton, Screen } from "@/components/ui";
 
 export default function DayPage() {
@@ -14,11 +17,22 @@ export default function DayPage() {
   const day = Number(params.day);
   const user = useUser();
   const router = useRouter();
-  const { group } = useGroup(code, user);
+  const { group, missing, failed, reload } = useGroup(code, user);
   const [step, setStep] = useState(1);
   const [texts, setTexts] = useState<Record<number, string>>({ 1: "", 2: "", 3: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [suggestions, setSuggestions] = useState(FALLBACK_SUGGESTIONS);
+
+  // 미리 써 둔 문장을 먼저 보여 주고, 새 제안이 오면 바꾼다. 실패하면 그대로 둔다.
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/suggestions?day=${day}`)
+      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+      .then((list: typeof FALLBACK_SUGGESTIONS) => { if (alive) setSuggestions(list); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [day]);
 
   // 이미 쓴 답이 있으면 불러온다
   useEffect(() => {
@@ -47,7 +61,15 @@ export default function DayPage() {
     else router.replace(`/g/${code}/day/${day}/answers`);
   }
 
-  if (!group || !user) return <Screen><p className="mt-20 text-center text-neutral-500">불러오는 중이에요</p></Screen>;
+  if (missing) return <Screen><p className="mt-20 text-center text-neutral-600">없는 모임이에요.</p></Screen>;
+  if (!group || !user) return <LoadStatus failed={failed} reload={reload} />;
+  if (!(day >= 1 && day <= currentDay(group)))
+    return (
+      <Screen>
+        <Notice>아직 열리지 않은 날이에요.</Notice>
+        <Link href={`/g/${code}`} className="text-center text-[13px] text-neutral-600 underline">홈으로</Link>
+      </Screen>
+    );
 
   return (
     <Screen>
@@ -77,7 +99,7 @@ export default function DayPage() {
         <>
           <p className="text-[13px] font-bold">우리들의 알 제안 · 누르면 입력창에 들어가요</p>
           <ul className="flex flex-col gap-2">
-            {FALLBACK_SUGGESTIONS.map((s) => (
+            {suggestions.map((s) => (
               <li key={s.label}>
                 <button
                   onClick={() => setTexts({ ...texts, 1: texts[1] ? `${texts[1]} ${s.label}: ` : `${s.label}: ` })}
