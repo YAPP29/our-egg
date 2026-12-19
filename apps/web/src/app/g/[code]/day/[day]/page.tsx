@@ -10,6 +10,8 @@ import { FALLBACK_SUGGESTIONS, STEP_LABELS, questionOf } from "@/data/questions"
 import { LoadStatus, Notice } from "@/components/status";
 import { ErrorText, Header, PrimaryButton, Screen } from "@/components/ui";
 
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+
 export default function DayPage() {
   const params = useParams<{ code: string; day: string }>();
   const code = params.code;
@@ -22,6 +24,9 @@ export default function DayPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [suggestions, setSuggestions] = useState(FALLBACK_SUGGESTIONS);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [photoError, setPhotoError] = useState("");
 
   // 미리 써 둔 문장을 먼저 보여 주고, 새 제안이 오면 바꾼다. 실패하면 그대로 둔다.
   useEffect(() => {
@@ -37,21 +42,50 @@ export default function DayPage() {
   useEffect(() => {
     if (!user || !group) return;
     supabase
-      .from("answers").select("step, body").eq("group_id", group.id).eq("user_id", user.id).eq("day", day)
+      .from("answers").select("step, body, photo_path").eq("group_id", group.id).eq("user_id", user.id).eq("day", day)
       .then(({ data }) => {
         if (!data?.length) return;
         setTexts((t) => ({ ...t, ...Object.fromEntries(data.map((a) => [a.step, a.body])) }));
+        // 불러오는 사이에 새로 고른 사진이 있으면 그쪽을 남긴다.
+        const saved = data.find((a) => a.step === 1)?.photo_path as string | null | undefined;
+        if (saved) setPhoto((now) => now ?? saved);
       });
   }, [user, group?.id, day]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // 사진은 고르자마자 올리고, 받은 주소는 1단계 답을 저장할 때 같이 넣는다.
+  async function pickPhoto(file: File) {
+    setPhotoError("");
+    if (file.size > MAX_PHOTO_BYTES) return setPhotoError("사진이 5MB보다 커요. 더 작은 사진을 골라 주세요.");
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("code", code);
+      const res = await fetch("/api/photo", { method: "POST", body: form });
+      const data = (await res.json().catch(() => null)) as { url?: string; error?: string } | null;
+      if (res.ok && data?.url) setPhoto(data.url);
+      // 서버에 닿기 전에 크기 제한에 걸리면 문구 없이 413만 온다.
+      else if (res.status === 413) setPhotoError("사진이 5MB보다 커요. 더 작은 사진을 골라 주세요.");
+      else setPhotoError(data?.error ?? "사진을 올리지 못했어요. 다시 골라 주세요.");
+    } catch {
+      setPhotoError("사진을 올리지 못했어요. 인터넷 연결을 확인하고 다시 골라 주세요.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
   async function next() {
     if (!user || !group) return;
+    if (uploading) return setError("사진을 올리는 중이에요. 끝나면 다시 눌러 주세요.");
     const body = texts[step].trim();
     if (!body) return setError("한두 줄이면 충분해요. 조금만 써 주세요.");
     setError("");
     setBusy(true);
     const { error } = await supabase.from("answers").upsert(
-      { group_id: group.id, user_id: user.id, day, step, body },
+      // 사진은 1단계 답에만 붙는다. 2·3단계를 저장할 때는 photo_path를 건드리지 않는다.
+      step === 1
+        ? { group_id: group.id, user_id: user.id, day, step, body, photo_path: photo }
+        : { group_id: group.id, user_id: user.id, day, step, body },
       { onConflict: "group_id,user_id,day,step" },
     );
     setBusy(false);
@@ -96,6 +130,36 @@ export default function DayPage() {
       />
       {step === 1 && (
         <>
+          {photo && (
+            <div className="relative">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo} alt="내가 고른 사진" className="aspect-4/3 w-full rounded-2xl object-cover shadow-soft" />
+              <button
+                onClick={() => { setPhoto(null); setPhotoError(""); }}
+                className="absolute right-2 top-2 rounded-xl bg-button px-3 py-1.5 text-[14px] font-bold text-white"
+              >
+                사진 지우기
+              </button>
+            </div>
+          )}
+          <label
+            className={`flex h-12 cursor-pointer items-center justify-center rounded-2xl bg-white text-[16px] font-bold shadow-soft focus-within:ring-2 focus-within:ring-brand ${uploading ? "opacity-40" : ""}`}
+          >
+            {uploading ? "사진을 올리는 중이에요" : photo ? "다른 사진으로 바꾸기" : "사진 올리기"}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              className="sr-only"
+              disabled={uploading}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                // 같은 파일을 다시 골라도 반응하게 비운다.
+                e.target.value = "";
+                if (file) pickPhoto(file);
+              }}
+            />
+          </label>
+          <ErrorText>{photoError}</ErrorText>
           <div className="flex items-center justify-between">
             <p className="text-[20px] font-bold">우리들의 알이 제안해요</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
