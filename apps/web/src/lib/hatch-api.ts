@@ -7,13 +7,15 @@ import { getSnapshot } from "./store";
 
 export async function getHatch() {
   const s = await getSnapshot();
+  // 알은 회고를 시작할 때 1~3 중 하나로 배정된다
+  const variants = ["tomato", "pine", "butter"] as const;
   const group: Group = {
-    id: "demo",
-    name: "우리 모임",
-    ownerId: s.members[0].id,
-    eggVariant: "tomato",
+    id: s.group.id,
+    name: s.group.name,
+    ownerId: s.group.hostId,
+    eggVariant: variants[(s.group.eggKind ?? 1) - 1] ?? "tomato",
     members: s.members.map((m) => ({ id: m.id, nickname: m.name })),
-    startedOn: "2026-12-19",
+    startedOn: (s.group.startedAt ?? new Date().toISOString()).slice(0, 10),
   };
   const answers: DayAnswer[] = s.answers
     .filter((a) => a.day <= s.day)
