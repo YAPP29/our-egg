@@ -161,7 +161,7 @@ export default function DayPage() {
           </label>
           <ErrorText>{photoError}</ErrorText>
           <div className="flex items-center justify-between">
-            <p className="text-[20px] font-bold">우리들의 알이 제안해요</p>
+            <p className="text-[20px] font-bold">여러분의 이야기를 적어주세요.</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/design/day-egg.webp" alt="" className="h-12 w-12 object-contain" />
           </div>
