@@ -206,3 +206,16 @@ export async function setDay(to: "next" | "hatch" | "reset") {
   if (to === "reset") Object.assign(db, seed());
   else db.day = to === "hatch" ? HATCH_DAY : Math.min(db.day + 1, HATCH_DAY);
 }
+
+/** ③ 부화·리캡·커뮤니티가 읽는 전체 상태. 내 답이 없으면 친구 답을 가리는 규칙은 화면 쪽에서 지킨다. */
+export async function getSnapshot() {
+  const me = await getMe();
+  return {
+    me,
+    day: db.day,
+    hatched: db.day >= HATCH_DAY,
+    members: db.members,
+    answers: db.answers,
+    votes: db.votes,
+  };
+}
