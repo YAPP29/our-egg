@@ -97,8 +97,8 @@ export default function GroupHomePage() {
           );
         })}
         <div className="ml-6 flex items-center gap-3">
-          {/* 알 깨기 인터랙션은 정적 페이지(public/hatch.html)다 */}
-          <a href="/hatch.html" aria-label="알 두드려 보기" className="flex h-20 w-16 items-center justify-center rounded-[50%] border-b-4 border-neutral-400 bg-neutral-300 text-[13px] font-extrabold">12/24</a>
+          {/* 10 알 깨기 화면(③)으로 간다 */}
+          <Link href={`/g/${code}/egg`} aria-label="우리 모임 알 보기" className="flex h-20 w-16 items-center justify-center rounded-[50%] border-b-4 border-neutral-400 bg-neutral-300 text-[13px] font-extrabold">12/24</Link>
           <span className="text-[13px] text-neutral-600">우리 모임 알 {group.egg_kind}번 · 금 {doneDays.length}줄</span>
         </div>
       </section>
