@@ -1,10 +1,12 @@
 import Link from "next/link";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
+import { Snow } from "./snow";
 
 // 휴대폰 폭 화면 틀. 눈 내리는 하늘은 위에 붙이고, 긴 화면은 아래가 흰색으로 이어진다.
 export function Screen({ children }: { children: ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[420px] flex-col gap-4 bg-white bg-[url(/design/bg.webp)] bg-[length:100%_auto] bg-top bg-no-repeat px-5 pb-9 pt-8">
+    <main className="relative isolate mx-auto flex min-h-dvh w-full max-w-[420px] flex-col gap-4 bg-white bg-[url(/design/bg.webp)] bg-[length:100%_auto] bg-top bg-no-repeat px-5 pb-9 pt-8">
+      <Snow />
       {children}
     </main>
   );
