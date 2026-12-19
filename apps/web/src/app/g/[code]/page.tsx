@@ -9,13 +9,14 @@ import { useGroup, useUser } from "@/lib/hooks";
 import { currentDay } from "@/lib/day";
 import type { FriendRow } from "@/lib/types";
 import { LAST_DAY, TOPICS } from "@/data/questions";
+import { LoadStatus } from "@/components/status";
 import { Screen } from "@/components/ui";
 
 export default function GroupHomePage() {
   const { code } = useParams<{ code: string }>();
   const user = useUser();
   const router = useRouter();
-  const { group, missing } = useGroup(code, user);
+  const { group, missing, failed, reload } = useGroup(code, user);
   const [rows, setRows] = useState<FriendRow[]>([]);
   const [doneDays, setDoneDays] = useState<number[]>([]);
 
@@ -37,7 +38,7 @@ export default function GroupHomePage() {
   }, [group, user, day]);
 
   if (missing) return <Screen><p className="mt-20 text-center text-neutral-600">없는 모임이에요.</p></Screen>;
-  if (!group || day < 1) return <Screen><p className="mt-20 text-center text-neutral-500">불러오는 중이에요</p></Screen>;
+  if (!group || day < 1) return <LoadStatus failed={failed} reload={reload} />;
 
   const myDone = doneDays.includes(day);
   const doneCount = rows.filter((r) => r.done).length;
@@ -100,6 +101,7 @@ export default function GroupHomePage() {
           <span className="text-[13px] text-neutral-600">우리 모임 알 {group.egg_kind}번 · 금 {doneDays.length}줄</span>
         </div>
       </section>
+      <Link href={`/g/${code}/records`} className="text-center text-[13px] text-neutral-600 underline">회고 기록 보기</Link>
     </Screen>
   );
 }
