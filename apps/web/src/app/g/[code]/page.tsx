@@ -7,10 +7,12 @@ import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useGroup, useUser } from "@/lib/hooks";
 import { currentDay } from "@/lib/day";
+import { isDemoCode } from "@/lib/demo";
 import type { FriendRow } from "@/lib/types";
 import { LAST_DAY, TOPICS } from "@/data/questions";
 import { LoadStatus } from "@/components/status";
 import { Header, Screen, cardClass } from "@/components/ui";
+import { DemoGuide } from "./_components/demo-guide";
 
 // 피그마 04의 길. 350 x 404 칸 안의 좌표이고, 폭이 좁아지면 가로만 줄어든다.
 const STOPS = [
@@ -60,6 +62,7 @@ export default function GroupHomePage() {
   return (
     <Screen>
       <Header title={group.name} right={<Link href={`/g/${code}/records`}>기록 보기</Link>} />
+      {isDemoCode(code) && <DemoGuide code={code} day={day} myDone={myDone} />}
 
       <section className="mt-4 flex flex-col gap-2">
         <div className="flex justify-between text-[12px] font-bold text-navy">
