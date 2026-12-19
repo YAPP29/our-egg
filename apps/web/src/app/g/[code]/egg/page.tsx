@@ -18,7 +18,7 @@ export default function EggPage() {
   const completedDays = new Set(data.answers.filter((a) => a.memberId === data.meId).map((a) => a.day)).size;
   return (
     <>
-      <EggTapper code={code} variant={data.group.eggVariant} cracks={cracksFor(completedDays)} hatchDay={data.hatched} />
+      <EggTapper code={code} groupName={data.group.name} cracks={cracksFor(completedDays)} hatchDay={data.hatched} />
       <DemoPanel onChange={reload} />
     </>
   );
