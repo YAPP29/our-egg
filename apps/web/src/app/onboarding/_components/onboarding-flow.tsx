@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { DemoButton } from "@/components/demo-button";
 import { PrimaryButton, Screen } from "@/components/ui";
 import { markOnboarded } from "@/lib/onboarding";
 import { FriendsArt, InviteArt, LockedArt, Logo, TapEggArt, VoteArt } from "./illustrations";
@@ -130,6 +131,8 @@ export function OnboardingFlow() {
       <PrimaryButton type="button" onClick={onInvite || last ? finish : () => goTo(index + 1)}>
         {onInvite ? "같이 하기" : last ? "시작하기" : "다음"}
       </PrimaryButton>
+      {/* 친구 없이도 알 깨기까지 가 볼 수 있게, 마지막 장에서 체험 모임으로 들어갈 수 있다 */}
+      {last && !invite && <DemoButton />}
     </Screen>
   );
 }
