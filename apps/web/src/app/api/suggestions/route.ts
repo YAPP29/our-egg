@@ -1,5 +1,3 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { jsonSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/json-schema";
 import { FALLBACK_SUGGESTIONS, TOPICS } from "@/data/questions";
 
 // '우리들의 알 제안': 그날 주제만 보내고 개인 정보는 보내지 않는다.
@@ -7,7 +5,9 @@ import { FALLBACK_SUGGESTIONS, TOPICS } from "@/data/questions";
 type Suggestion = { label: string; text: string };
 const cache = new Map<number, Promise<Suggestion[]>>();
 
-const format = jsonSchemaOutputFormat({
+const MODEL = "anthropic/claude-opus-5.5";
+
+const schema = {
   type: "object",
   properties: {
     suggestions: {
@@ -22,14 +22,20 @@ const format = jsonSchemaOutputFormat({
   },
   required: ["suggestions"],
   additionalProperties: false,
-} as const);
+} as const;
 
+// OpenRouter를 거쳐 부른다. 키는 서버 환경 변수 OPENROUTER_API_KEY에만 둔다.
 async function suggest(day: number): Promise<Suggestion[]> {
-  const response = await new Anthropic().messages.parse(
-    {
-      model: "claude-opus-5-5",
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!key) throw new Error("OPENROUTER_API_KEY가 없어요");
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+    signal: AbortSignal.timeout(8000),
+    body: JSON.stringify({
+      model: MODEL,
       max_tokens: 2000,
-      output_config: { effort: "low", format },
+      response_format: { type: "json_schema", json_schema: { name: "suggestions", strict: true, schema } },
       messages: [
         {
           role: "user",
@@ -39,11 +45,13 @@ async function suggest(day: number): Promise<Suggestion[]> {
 - text: 40자 이내의 다정한 해요체 질문 한 문장 (예: "${FALLBACK_SUGGESTIONS[0].text}")`,
         },
       ],
-    },
-    { timeout: 8000, maxRetries: 0 },
-  );
-  const suggestions = (response.parsed_output?.suggestions ?? []).filter((s) => s.label && s.text);
-  if (response.stop_reason !== "end_turn" || suggestions.length < 3) throw new Error("제안 문장이 모자라요");
+    }),
+  });
+  if (!res.ok) throw new Error(`OpenRouter 응답 ${res.status}`);
+  const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  const parsed = JSON.parse(body.choices?.[0]?.message?.content ?? "{}") as { suggestions?: Suggestion[] };
+  const suggestions = (parsed.suggestions ?? []).filter((s) => s.label && s.text);
+  if (suggestions.length < 3) throw new Error("제안 문장이 모자라요");
   return suggestions.slice(0, 3);
 }
 
