@@ -5,7 +5,7 @@ import { FALLBACK_SUGGESTIONS, TOPICS } from "@/data/questions";
 type Suggestion = { label: string; text: string };
 const cache = new Map<number, Promise<Suggestion[]>>();
 
-const MODEL = "anthropic/claude-opus-5.5";
+const MODEL = "nvidia/nemotron-3.5-super-vl:free";
 
 const schema = {
   type: "object",
@@ -35,6 +35,10 @@ async function suggest(day: number): Promise<Suggestion[]> {
     body: JSON.stringify({
       model: MODEL,
       max_tokens: 2000,
+      // 추론을 켜 두면 무료 모델이 8초를 넘겨 미리 써 둔 문장만 나온다.
+      reasoning: { enabled: false },
+      // 기본값으로 두면 어색한 문장이 섞여 나온다.
+      temperature: 0.2,
       response_format: { type: "json_schema", json_schema: { name: "suggestions", strict: true, schema } },
       messages: [
         {
