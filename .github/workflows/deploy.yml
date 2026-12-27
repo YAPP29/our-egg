@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Actions 탭에서 손으로 다시 배포할 때 쓴다
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -29,7 +31,7 @@ jobs:
 
   # main: Vercel 운영 주소에 배포한다. 환경 변수는 Vercel 프로젝트에서 받아 온다.
   deploy:
-    if: github.event_name == 'push'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
