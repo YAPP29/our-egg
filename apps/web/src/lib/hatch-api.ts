@@ -26,7 +26,7 @@ export async function getHatch() {
       reflect: a.steps[1],
       carryOn: a.steps[2],
       photoUrl: a.photo ?? undefined,
-      pats: 0,
+      pats: a.pats,
     }));
   const votes: DayVote[] = s.votes.filter((v) => v.day <= s.day);
   const topics: DayTopic[] = Array.from({ length: LAST_DAY }, (_, i) => ({

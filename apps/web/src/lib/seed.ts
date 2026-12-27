@@ -60,6 +60,7 @@ export function seed(): Db {
       memberId,
       day: i + 1,
       steps: s,
+      pats: 0,
       photo: photos[memberId][i + 1] ?? null,
     })),
   );

@@ -18,6 +18,8 @@ export type Answer = {
   /** 있었던 일, 반성할 점, 이어갈 점 */
   steps: [string, string, string];
   photo: string | null;
+  /** 받은 토닥 수 */
+  pats: number;
 };
 type Vote = { day: number; voterId: string; targetId: string };
 type Poke = { day: number; fromId: string; toId: string };
@@ -63,7 +65,7 @@ async function load() {
 
   const [m, a, v, p] = await Promise.all([
     sb.from("members").select("user_id, nickname").eq("group_id", group.id).order("joined_at"),
-    sb.from("answers").select("user_id, day, step, body, photo_path").eq("group_id", group.id),
+    sb.from("answers").select("user_id, day, step, body, photo_path, pats(count)").eq("group_id", group.id),
     sb.from("votes").select("day, voter_id, target_id").eq("group_id", group.id),
     sb.from("pokes").select("day, from_id, to_id").eq("group_id", group.id),
   ]);
@@ -72,19 +74,20 @@ async function load() {
   if (!me) throw new Error("모임원이 아니에요");
 
   // 3단계를 모두 쓴 날만 '답한 날'이다 (① 화면과 같은 기준)
-  const byKey = new Map<string, { steps: (string | undefined)[]; photo: string | null }>();
+  const byKey = new Map<string, { steps: (string | undefined)[]; photo: string | null; pats: number }>();
   for (const r of a.data ?? []) {
     const key = `${r.user_id}:${r.day}`;
-    const item = byKey.get(key) ?? { steps: [], photo: null };
+    const item = byKey.get(key) ?? { steps: [], photo: null, pats: 0 };
     item.steps[r.step - 1] = r.body;
     item.photo = item.photo ?? r.photo_path;
+    item.pats += r.pats[0]?.count ?? 0;
     byKey.set(key, item);
   }
   const answers: Answer[] = [];
   for (const [key, item] of byKey) {
     const [memberId, day] = key.split(":");
     if (item.steps[0] && item.steps[1] && item.steps[2])
-      answers.push({ memberId, day: Number(day), steps: [item.steps[0], item.steps[1], item.steps[2]], photo: item.photo });
+      answers.push({ memberId, day: Number(day), steps: [item.steps[0], item.steps[1], item.steps[2]], photo: item.photo, pats: item.pats });
   }
 
   const db: Db = {
