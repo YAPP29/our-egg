@@ -30,7 +30,9 @@ export default function GroupHomePage() {
   const router = useRouter();
   const { group, missing, failed, reload } = useGroup(code, user);
   const [rows, setRows] = useState<FriendRow[]>([]);
-  const [doneDays, setDoneDays] = useState<number[]>([]);
+  // 아직 못 읽었으면 null. 체험 안내가 '안 썼다'와 구분해야 한다.
+  const [loadedDays, setLoadedDays] = useState<number[] | null>(null);
+  const doneDays = loadedDays ?? [];
 
   const day = group ? currentDay(group) : 0;
 
@@ -43,9 +45,10 @@ export default function GroupHomePage() {
     supabase.rpc("friend_answers", { p_group: group.id, p_day: day }).then(({ data }) => data && setRows(data as FriendRow[]));
     // 3단계를 모두 쓴 날이 '마친 날'이다
     supabase.from("answers").select("day").eq("group_id", group.id).eq("user_id", user.id).then(({ data }) => {
+      if (!data) return;
       const count: Record<number, number> = {};
-      (data ?? []).forEach((a) => (count[a.day] = (count[a.day] ?? 0) + 1));
-      setDoneDays(Object.keys(count).map(Number).filter((d) => count[d] >= 3));
+      data.forEach((a) => (count[a.day] = (count[a.day] ?? 0) + 1));
+      setLoadedDays(Object.keys(count).map(Number).filter((d) => count[d] >= 3));
     });
   }, [group, user, day]);
 
@@ -62,7 +65,7 @@ export default function GroupHomePage() {
   return (
     <Screen>
       <Header title={group.name} right={<Link href={`/g/${code}/records`}>기록 보기</Link>} />
-      {isDemoCode(code) && <DemoGuide code={code} day={day} myDone={myDone} />}
+      {isDemoCode(code) && <DemoGuide code={code} day={day} myDone={loadedDays && myDone} />}
 
       <section className="mt-4 flex flex-col gap-2">
         <div className="flex justify-between text-[12px] font-bold text-navy">
