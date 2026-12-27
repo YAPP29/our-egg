@@ -4,6 +4,7 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { emailOf, supabase } from "@/lib/supabase";
+import { DemoButton } from "@/components/demo-button";
 import { ErrorText, Field, PrimaryButton, Screen } from "@/components/ui";
 
 function LoginForm() {
@@ -71,6 +72,7 @@ function LoginForm() {
       <button type="button" className="py-3 text-[16px] font-medium text-sub" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(""); }}>
         {mode === "login" ? <>처음이에요? 회원가입</> : <>이미 가입했어요. 로그인</>}
       </button>
+      <DemoButton />
     </Screen>
   );
 }
